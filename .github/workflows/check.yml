@@ -7,6 +7,8 @@ jobs:
     # Playwright 1.58.2 has Chromium dependencies for Ubuntu 24.04.
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    env:
+      PLAYTEST_CAMPUS: ci-campus-${{ github.run_id }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -17,10 +19,11 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+      # Use a small, reproducible scene for repeated interactions on software-rendered CI.
+      # The browser suite also loads the real campuses in both builds.
+      - run: npm run create:map -- "$PLAYTEST_CAMPUS"
       - run: npm run build
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps --only-shell chromium
       - run: npm run playtest
-      - name: Add a template campus for the offline integration test
-        run: npm run create:map -- ci-campus-${{ github.run_id }}
       - run: npm run offline
       - run: npm run playtest -- --offline

@@ -58,8 +58,10 @@ try {
     })
   const ids = available.map((map) => map.id).sort()
   const hasLocal = offline && existsSync('src/maps/zgca/local/scene.js')
-  const campus = hasLocal ? 'zgca' : 'whu'
-  const expected = (id) => JSON.parse(readFileSync('src/maps/' + id + '/map.json', 'utf8')).places.length
+  const campus = process.env.PLAYTEST_CAMPUS || (hasLocal ? 'zgca' : 'whu')
+  const byId = new Map(available.map((map) => [map.id, map]))
+  assert.ok(byId.has(campus), '找不到测试校园 ' + campus)
+  const expected = (id) => byId.get(id).places.length
   await page.goto(url)
   await page.waitForSelector('#launch')
   assert.equal(await page.title(), '校园游戏 · Campus Games')
@@ -68,14 +70,14 @@ try {
     .evaluateAll((els) => els.map((el) => el.dataset.school))
   assert.deepEqual([...cards].sort(), ids)
   assert.deepEqual(
-    cards.map((id) => available.find((map) => map.id === id).order),
+    cards.map((id) => byId.get(id).order),
     available.map((map) => map.order).sort((a, b) => a - b),
   )
   await click('[data-game="explore"]')
   await click('[data-school="' + campus + '"]')
   await click('#launch')
   await ready()
-  assert.equal(await page.locator('#school span').innerText(), hasLocal ? '北京中关村学院' : '武汉大学')
+  assert.equal(await page.locator('#school span').textContent(), byId.get(campus).name)
   assert.equal(await page.locator('#list .place').count(), expected(campus))
   await click('#school')
   assert.deepEqual(
@@ -215,10 +217,10 @@ try {
   await click('[data-mode="walk"]')
   await shot('cherry')
   await click('#notes')
-  if (hasLocal) {
+  if (campus !== 'whu') {
     assert.equal(await page.locator('.record').count(), 0)
     await click('#school')
-    await click('[data-campus="zgca"]')
+    await click('[data-campus="' + campus + '"]')
     await ready()
     await click('#notes')
   }
@@ -257,9 +259,9 @@ try {
   await page.waitForSelector('#launch')
   assert.equal(await page.locator('#match').count(), 0)
   console.log('首页、光圈对决、暂停和重开检查通过')
-  // The two built-in campuses have detailed checks above. Open each additional campus too.
+  // The primary test campus and WHU have detailed checks above. Open each remaining campus too.
   for (const map of available) {
-    if (map.id === 'whu' || (hasLocal && map.id === 'zgca')) continue
+    if (map.id === 'whu' || map.id === campus) continue
     await click('[data-game="explore"]')
     await click('[data-school="' + map.id + '"]')
     await click('#launch')
