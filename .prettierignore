@@ -4,6 +4,7 @@ dist-offline
 .local
 .playtest
 src/maps/*/local
+src/maps/zgca/model
 src/maps/*/campus.json
 campus-games.html
 package-lock.json

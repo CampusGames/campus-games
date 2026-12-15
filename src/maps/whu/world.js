@@ -1,6 +1,7 @@
 import { canopy, canopyTexture, surface as standardSurface, sunVector } from '../../view/standard.js'
 import * as T from 'three'
-import { architecture } from './architecture'
+import { architecture } from './architecture.js'
+import { clearOfEntrance } from './forecourts.js'
 import { generator, TAU } from './geometry'
 
 export const clamp = T.MathUtils.clamp
@@ -204,13 +205,14 @@ import dataURL from './campus.json?url'
 import surfaceURL from './surface.webp'
 export { dataURL }
 export async function world(renderer) {
-  const [data, grid, surface] = await Promise.all([
+  const [source, grid, surface] = await Promise.all([
     fetch(dataURL).then((r) => r.json()),
     fetch(terrainURL)
       .then((r) => r.arrayBuffer())
       .then((b) => new Int16Array(b)),
     new T.TextureLoader().loadAsync(surfaceURL),
   ])
+  const data = { ...source, trees: source.trees.filter(clearOfEntrance) }
   const ground = terrainHeight(grid)
   const scene = new T.Scene()
 

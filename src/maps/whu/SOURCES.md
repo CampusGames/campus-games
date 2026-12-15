@@ -36,4 +36,32 @@
 - 北京中关村学院 · 大牛房校园漫游，参考游览模式和交互。
   https://liwenyu2002.github.io/zgca-campus-3d/
 
+## 建筑外观复核
+
+公开图片用于辨认建筑体量、色彩、窗型与屋面轮廓。材质由项目代码生成，缩略图取自本地三维场景。网页和离线包不请求这些图片。
+
+- 武汉大学新闻网《樱园老斋舍惊艳亮相》，参考拱券、砖墙与木窗。老图书馆的八角重檐见上文《美在珞珈 · 美轮美奂》。
+  https://news.whu.edu.cn/info/1002/46686.htm
+- 荆楚网关于武大老图书馆的报道，以及侧面摄影。参考塔顶、门廊和檐口。
+  https://www.cnhubei.com/news/xw/kj/201209/t2260873.shtml
+  https://commons.wikimedia.org/wiki/File:武汉大学老图书馆侧面.jpg
+- 武汉大学新闻网《美在珞珈 · 知识殿堂》，对照新图书馆和教学建筑群。
+  https://news.whu.edu.cn/info/1017/46914.htm
+- 武汉文明网《武汉大学万林艺术博物馆》，参考悬挑体量、金属分板和玻璃底层。
+  https://hbwh.wenming.cn/zt2025/wcnrxwhdcs/whys/202509/t20250924_9034715.html
+- 浙江双林古建园林工程有限公司《武汉大学宋卿体育馆》，参考山墙、弧窗及分层瓦檐。
+  https://www.zjslin.com/?page_id=920
+- 凤凰网湖北及威卢克斯项目照片，参考卓尔体育馆的三层挑檐、深色百叶、屋脊采光带。
+  https://hb.ifeng.com/a/20180828/6840634_0.shtml
+  https://www.velux.com.cn/content/details94_30913.html
+- 信息学部图书馆工程照片，参考浅色外框、中间玻璃幕墙及两侧竖向构件。
+  https://www.toshiba-airconditioning.com.cn/dongzhi/case/detail?case_id=6037430bc88945053a65d6b2
+- 荆楚网《雷军科技楼竣工揭幕》，参考高低楼翼和中庭。计算机学院网站照片用于对照蓝灰色屋顶、入口及纵向窗列。
+  https://news.cnhubei.com/content/2023-06/22/content_16045169.html
+  https://cs.whu.edu.cn/index.htm
+- Wikimedia Commons 法学院与外国语言文学学院建筑群航拍，参考连廊、院落、屋面和塔楼。
+  https://commons.wikimedia.org/wiki/File:Wuhan_University_law_and_foreign_language_departments.jpg
+
+部分正面与侧面的图像来自不同年份。不可见的背立面、庭院、门牌字形、楼层、空调和屋面设备包含推测。普通楼栋按轮廓、名称及用途选用可复现的材质模板，颜色与入口位置不代表已逐栋核实。模型以外观漫游为主，不包含真实室内空间。
+
 本项目为非官方交互示意模型。公开影像、图文和视频仅作观察参考，未分发原素材。除有数据的建筑外，楼高、材质和细节均含估算。部分相邻轮廓在建模时合并。地形、树木、日照、步行碰撞和道路通行情况不具备测绘或导航精度。周围街区仅作环境衬景。

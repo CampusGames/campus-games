@@ -1,6 +1,6 @@
 # Campus Games
 
-[简体中文](README.md) · [Map format](docs/maps.md) · [Contributing](CONTRIBUTING.md) · [Credits and licenses](NOTICE.md)
+[**Play online**](https://campusgames.github.io/campus-games/) · [简体中文](README.md) · [Map format](docs/maps.md) · [Contributing](CONTRIBUTING.md) · [Credits and licenses](NOTICE.md)
 
 Explore a 3D campus in your browser, mark a building that needs a correction, or play a solo match against 11 AI opponents on the same map. The game runs locally without an account. The interface is in Chinese. The 3D view requires WebGL 2.
 
@@ -19,7 +19,7 @@ npm start
 
 Keep the terminal open. Visit the [lobby](http://127.0.0.1:4188/), [explore Wuhan University](http://127.0.0.1:4188/#whu), or [start a match](http://127.0.0.1:4188/#royale/whu). These links point to your local server.
 
-The default build includes Wuhan University. The optional Beijing Zhongguancun Academy scene requires a [local import](README.md#接入北京中关村学院). Keep its model, previews, and any offline builds containing it on your machine while redistribution rights remain unconfirmed.
+Both campuses are built in. Explore [Wuhan University](https://campusgames.github.io/campus-games/#whu) with 30 landmarks or [Beijing Zhongguancun Academy](https://campusgames.github.io/campus-games/#zgca) with 12. The academy model and images are included with permission from the original author. See the [map credits](src/maps/zgca/CREDITS.md) for attribution and licensing details.
 
 ## Play
 

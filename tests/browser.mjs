@@ -57,6 +57,7 @@ try {
       return [JSON.parse(readFileSync(root + 'map.json', 'utf8'))]
     })
   const ids = available.map((map) => map.id).sort()
+  for (const id of ['whu', 'zgca']) assert.ok(ids.includes(id), '缺少内置校园 ' + id)
   const hasLocal = offline && existsSync('src/maps/zgca/local/scene.js')
   const campus = process.env.PLAYTEST_CAMPUS || (hasLocal ? 'zgca' : 'whu')
   const byId = new Map(available.map((map) => [map.id, map]))
@@ -297,11 +298,9 @@ try {
   assert.match(await direct.locator('#loading-box p').innerText(), /WebGL 2/)
   await direct.getByRole('button', { name: '看校园平面图' }).click()
   await direct.waitForFunction(() => document.querySelector('#loader img')?.naturalWidth > 0)
-  if (hasLocal) {
-    await direct.locator('#loading-actions').getByText('北京中关村学院').click()
-    await direct.waitForFunction(() => document.querySelector('#loader img')?.naturalWidth > 0)
-    assert.match(await direct.locator('#loading-box h2').innerText(), /北京中关村学院/)
-  }
+  await direct.locator('#loading-actions').getByText('北京中关村学院').click()
+  await direct.waitForFunction(() => document.querySelector('#loader img')?.naturalWidth > 0)
+  assert.match(await direct.locator('#loading-box h2').innerText(), /北京中关村学院/)
   await direct.close()
   assert.deepEqual(errors, [])
   console.log(

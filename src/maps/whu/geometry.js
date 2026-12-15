@@ -35,18 +35,20 @@ function tiles() {
       ctx.fillStyle = grad
       ctx.fillRect(i * 32, 0, 32, s)
     }
-    const rand=generator(1928)
-    for(let col=0;col<8;col++) for(let row=0;row<8;row++){
-      const x=col*32, y=row*32
-      ctx.fillStyle='rgba(5,20,17,'+(rand()*.18)+')'
-      ctx.fillRect(x,y,32,32)
-      ctx.fillStyle='#061d2360'
-      ctx.fillRect(x,y,32,3)
-      ctx.fillStyle='#edf6e96b'
-      ctx.fillRect(x+4,y-2,23,2)
-      ctx.fillStyle='#f0ffff4a'
-      ctx.fillRect(x+8,y+5,3,21)
-    }
+    const rand = generator(1928)
+    for (let col = 0; col < 8; col++)
+      for (let row = 0; row < 8; row++) {
+        const x = col * 32,
+          y = row * 32
+        ctx.fillStyle = 'rgba(5,20,17,' + rand() * 0.18 + ')'
+        ctx.fillRect(x, y, 32, 32)
+        ctx.fillStyle = '#061d2360'
+        ctx.fillRect(x, y, 32, 3)
+        ctx.fillStyle = '#edf6e96b'
+        ctx.fillRect(x + 4, y - 2, 23, 2)
+        ctx.fillStyle = '#f0ffff4a'
+        ctx.fillRect(x + 8, y + 5, 3, 21)
+      }
   })
 }
 // Batch static faces by material to keep rendering costs independent of window count.
@@ -102,7 +104,7 @@ export class Batch {
       const m = new T.MeshLambertMaterial({ map: this.maps[id], side: T.DoubleSide, vertexColors: true })
       if (id < this.finishCount) {
         surface(m, id === finish.tile ? 'tiles' : 'stone')
-        if (id && ![finish.tile,finish.aluminium,finish.limestone].includes(id)) reflections(m)
+        if (id && ![finish.tile, finish.aluminium, finish.limestone].includes(id)) reflections(m)
       }
       const mesh = new T.Mesh(g, m)
       mesh.castShadow = mesh.receiveShadow = true
@@ -113,7 +115,10 @@ export class Batch {
   wall(a, b, y, h, color, m = 0, floors = 1, bays) {
     const len = Math.hypot(a[0] - b[0], a[1] - b[1])
     const u = bays || Math.max(1, Math.round(len / 3.15))
-    const offset=m && m!==finish.limestone && m!==finish.aluminium ? Math.floor(Math.abs(this.x+a[0]+a[1]))%4:0
+    const offset =
+      m && m !== finish.limestone && m !== finish.aluminium
+        ? Math.floor(Math.abs(this.x + a[0] + a[1])) % 4
+        : 0
     this.face(
       [
         [a[0], y, a[1]],
@@ -125,8 +130,8 @@ export class Batch {
       len < 1.5 ? 0 : m,
       [
         [offset, 0],
-        [u+offset, 0],
-        [u+offset, floors],
+        [u + offset, 0],
+        [u + offset, floors],
         [offset, floors],
       ],
     )

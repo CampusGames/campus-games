@@ -1,8 +1,13 @@
 # 校园游戏 · Campus Games
 
-[English](README.en.md) · [制作地图](docs/maps.md) · [贡献指南](CONTRIBUTING.md) · [来源与许可](NOTICE.md)
+[**在线试玩**](https://campusgames.github.io/campus-games/) · [English](README.en.md) · [制作地图](docs/maps.md) · [贡献指南](CONTRIBUTING.md) · [来源与许可](NOTICE.md)
 
-Campus Games 是一个可以自己添加地图的 3D 校园游戏平台。在浏览器里漫游武汉大学、标注建筑细节，或在同一张地图上和 11 名 AI 对手玩一局光圈对决。无需注册，三维场景需要 WebGL 2。
+Campus Games 是一个可以自己添加地图的 3D 校园游戏平台。在浏览器里漫游武汉大学和北京中关村学院、标注建筑细节，或在同一张地图上和 11 名 AI 对手玩一局光圈对决。无需注册，三维场景需要 WebGL 2。
+
+| 校园 | 范围 | 地标 | 在线体验 |
+| --- | --- | --- | --- |
+| 武汉大学 | 珞珈山校区，含三个学部 | 30 | [校园漫游](https://campusgames.github.io/campus-games/#whu) · [光圈对决](https://campusgames.github.io/campus-games/#royale/whu) |
+| 北京中关村学院 | 大牛房校区 C 区、D 区及周边 | 12 | [校园漫游](https://campusgames.github.io/campus-games/#zgca) · [光圈对决](https://campusgames.github.io/campus-games/#royale/zgca) |
 
 ![武汉大学樱顶，三维场景渲染](src/maps/whu/preview.webp)
 
@@ -38,14 +43,11 @@ npm run dev
 
 改代码时运行 `npm run dev`，按终端显示的地址打开。执行 `npm run offline` 刷新项目根目录的单文件。执行 `npm run build` 生成可在子路径部署的公开目录 `dist/`，含独立的公开版离线文件。用 `npm run preview` 在本地验证。含本机模型的 `dist-local/` 与根目录 `campus-games.html` 请留在本机。
 
-| 校园 | 范围 | 地标 | 获取方式 |
-| --- | --- | --- | --- |
-| 武汉大学 | 珞珈山校区，含三个学部 | 25 | 默认内置 |
-| 北京中关村学院 | 大牛房校区 C 区、D 区及周边 | 12 | 本机导入 |
+推送到 `main` 后，[Pages 工作流](.github/workflows/pages.yml)会从干净的仓库运行单元测试、构建并发布 `dist/`。两校均已内置。[下载单文件版](https://campusgames.github.io/campus-games/campus-games.html)后可以离线使用。
 
-### 接入北京中关村学院
+### 可选：在本机试用北京中关村学院的上游版本
 
-公开分发包仅含武汉大学。导入北京中关村学院模型后，重新启动本地服务即可切换两校，首页默认选中北京中关村学院。若已有 `src/maps/zgca/local/`，无需重新导入。下面的命令以固定上游版本为例，运行导入命令会刷新本地场景源文件。初次安装后可运行一次预览生成命令获取对应缩略图。可将导入参数替换为已有上游仓库的路径。
+直接游玩无需导入。要对比上游模型时，以下命令会刷新 `src/maps/zgca/local/` 中的场景和配图，只影响本机版本。也可将导入参数替换为已有上游仓库的路径。
 
 ```sh
 git clone https://github.com/liwenyu2002/zgca-campus-3d.git .local/zgca-campus-3d
@@ -56,7 +58,7 @@ npm run previews -- zgca --overview
 npm run offline
 ```
 
-`npm run offline` 会生成 `campus-games.html`，内含本机可用的地图、贴图和程序。北京中关村学院沿用上游的实时几何，未打包上游光追全景、原站界面和自动导览。校园模型再发布授权尚未确认，请勿把含该模型的单文件或 `local/` 目录上传到公开仓库。公开版通过构建入口排除本地模型。详见 [来源说明](NOTICE.md)。
+`npm run offline` 会生成 `campus-games.html`，内含本机可用的地图、贴图和程序。公开版保留获授权的实时模型与场景配图，不含上游光追全景、原站界面和自动导览。公开构建会跳过 `local/` 中的覆盖包。详见[来源说明](NOTICE.md)。
 
 ## 光圈对决
 

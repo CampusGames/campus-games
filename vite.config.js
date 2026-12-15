@@ -5,7 +5,7 @@ import { defineConfig } from 'vite'
 import { readFileSync, readdirSync, writeFileSync, existsSync } from 'node:fs'
 
 function notices(local) {
-  const dirs = ['public/licenses']
+  const dirs = ['public/licenses', 'src/maps/zgca/model']
   if (local)
     for (const id of readdirSync('src/maps')) {
       const dir = 'src/maps/' + id + '/local'
@@ -13,6 +13,7 @@ function notices(local) {
     }
   return [
     'LICENSE',
+    'src/maps/zgca/CREDITS.md',
     ...dirs.flatMap((dir) =>
       readdirSync(dir)
         .filter((name) => /\.(txt|md)$/.test(name))

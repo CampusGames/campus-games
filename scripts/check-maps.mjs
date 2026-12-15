@@ -15,13 +15,13 @@ for (const { name } of entries) {
   checkMap(map)
   const external = existsSync(root + '/adapter.js')
   const bundled = existsSync(root + '/scene.js') || existsSync(root + '/model.glb')
-  if (external && bundled) throw Error(root + ' 只能提供一个校园场景')
-  if (external && !existsSync(root + '/local/scene.js')) {
+  // A campus can ship a public scene alongside an optional local override.
+  if (!bundled && external && !existsSync(root + '/local/scene.js')) {
     console.log('跳过尚未导入模型的校园', map.name)
     continue
   }
   if (!external && !bundled) throw Error(root + ' 缺少 scene.js 或 model.glb')
-  if (!external && !existsSync(root + '/preview.webp')) throw Error(root + ' 缺少 preview.webp')
+  if (bundled && !existsSync(root + '/preview.webp')) throw Error(root + ' 缺少 preview.webp')
   available++
   console.log('✓', map.name, map.places.length, '个地标')
 }
