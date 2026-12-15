@@ -1,0 +1,14 @@
+node_modules/
+.DS_Store
+.local/
+dist/
+dist-*/
+campus-games*.html
+.playtest/
+coverage/
+*.log
+.env*
+!.env.example
+src/maps/*/local/
+/campus-games-source.zip
+/campus-games-web.zip

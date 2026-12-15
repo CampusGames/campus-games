@@ -1,0 +1,405 @@
+#lobby {
+  --sun: #ffce32;
+  --pad: clamp(22px, 5vw, 100px);
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  color: white;
+  background: #141b33;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+}
+#lobby::before,
+#lobby::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+}
+#lobby::before {
+  background: url('../assets/dusk.webp') 60% 22% / cover no-repeat;
+}
+#lobby::after {
+  background:
+    linear-gradient(90deg, #080e20da, rgba(9, 18, 42, 0.52) 30%, transparent 65%),
+    linear-gradient(#0a102a7d, transparent 26%, transparent 65%, #0b1024aa);
+}
+#lobby button {
+  color: inherit;
+  border-radius: 5px;
+}
+#lobby button:focus-visible {
+  outline: 3px solid var(--sun);
+}
+.hall-bar,
+.hall-logo,
+.hall-tabs,
+.hall-tools,
+.hall-kicker,
+.hall-foot,
+#campuses {
+  display: flex;
+  align-items: center;
+}
+.hall-bar {
+  padding: 0 var(--pad);
+  min-height: clamp(68px, 10vh, 95px);
+  gap: clamp(30px, 5vw, 100px);
+  border-bottom: 1px solid #ffffff26;
+  background: #0a11203d;
+  backdrop-filter: blur(12px);
+}
+.hall-logo {
+  font:
+    40px/1 Display,
+    sans-serif;
+  letter-spacing: -1.5px;
+  gap: 10px;
+}
+.hall-logo svg {
+  width: 40px;
+  height: 40px;
+}
+.hall-logo path:nth-child(1) {
+  fill: #fff;
+}
+.hall-logo path:nth-child(2) {
+  fill: var(--sun);
+}
+.hall-logo path:nth-child(3) {
+  fill: #151a33;
+}
+.hall-tabs {
+  align-self: stretch;
+  gap: clamp(18px, 2.6vw, 55px);
+}
+#lobby .hall-tabs button {
+  height: 100%;
+  position: relative;
+  font-size: 17px;
+  letter-spacing: 0.06em;
+  background: transparent;
+  color: #ebeffa;
+}
+#lobby .hall-tabs button[aria-pressed='true'],
+#lobby .hall-tabs button:hover {
+  color: var(--sun);
+}
+.hall-tabs [aria-pressed='true']::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--sun);
+  box-shadow: 0 -2px 18px #ffcc34a8;
+}
+.hall-tools {
+  margin-left: auto;
+  gap: 15px;
+}
+.hall-tools button {
+  min-width: 38px;
+  height: 38px;
+}
+.hall-tools button:hover {
+  background: #ffffff21;
+}
+.hall-content {
+  width: min(434px, 47vw);
+  margin: auto 0 auto calc(var(--pad) * 1.38);
+  padding: 42px 0;
+}
+.hall-kicker {
+  color: var(--sun);
+  gap: 16px;
+  font:
+    19px Display,
+    sans-serif;
+  letter-spacing: 3px;
+}
+.hall-kicker i {
+  width: 31px;
+  height: 16px;
+  transform: skewX(-24deg);
+  background: repeating-linear-gradient(to right, var(--sun) 0 6px, transparent 6px 10px);
+}
+#lobby h1 {
+  font-size: clamp(64px, min(7.35vw, 11.5vh), 106px);
+  font-weight: 1000;
+  line-height: 1.12;
+  letter-spacing: 0.015em;
+  transform: skewX(-8deg);
+  margin: 12px 0 18px;
+  text-shadow: 0 5px 20px #11193442;
+  -webkit-text-stroke: 0.035em;
+}
+#hall-info {
+  font-size: 16px;
+  letter-spacing: 0.075em;
+  font-weight: 550;
+  text-shadow: 0 1px 8px #101128;
+}
+.hall-label {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 14px;
+  color: #f1f4ff;
+  letter-spacing: 0.07em;
+  font-weight: 600;
+  margin: clamp(30px, 7vh, 80px) 0 12px;
+}
+.hall-label:after {
+  content: '';
+  height: 1px;
+  flex: 1;
+  background: linear-gradient(90deg, #ffffff52, transparent);
+}
+#campuses {
+  gap: 12px;
+  flex-wrap: wrap;
+}
+#campuses button {
+  isolation: isolate;
+  overflow: hidden;
+  flex: 1 1 calc(50% - 6px);
+  height: clamp(84px, 12vh, 120px);
+  border: 2px solid #f3f7ff42;
+  background: #1c2946;
+  position: relative;
+  padding: 0 11px 10px;
+  align-items: end;
+  justify-content: start;
+}
+#campuses button img,
+#campuses button:before {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -2;
+}
+#campuses button:before {
+  content: '';
+  background: linear-gradient(transparent 26%, #080f22ed);
+  z-index: -1;
+}
+#campuses button b {
+  font-size: 15px;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#campuses button[aria-pressed='true'] {
+  border-color: var(--sun);
+}
+#campuses button[aria-pressed='false'] img {
+  filter: brightness(0.78);
+}
+#campuses button:hover img {
+  filter: brightness(1.1);
+}
+#campuses .icon {
+  position: absolute;
+  right: 0;
+  top: 0;
+  background: var(--sun);
+  color: #0c1425;
+  width: 24px;
+  height: 21px;
+  padding: 3px;
+  stroke-width: 3.5;
+  border-bottom-left-radius: 6px;
+}
+#campuses [aria-pressed='false'] .icon {
+  display: none;
+}
+#lobby #launch {
+  position: relative;
+  background: linear-gradient(110deg, #ffe169, #ffc625);
+  color: #12192c;
+  width: 100%;
+  height: clamp(60px, 8.1vh, 82px);
+  margin-top: 22px;
+  font-size: 23px;
+  font-weight: 900;
+  letter-spacing: 0.15em;
+  box-shadow: 0 6px 26px #ffb61228;
+  transform: skew(-5deg);
+}
+#launch span {
+  transform: skew(5deg);
+}
+#launch .icon {
+  position: absolute;
+  width: 30px;
+  height: 30px;
+  right: 20px;
+  stroke-width: 2.7;
+}
+#lobby #launch:hover {
+  filter: brightness(1.1);
+  transform: translateY(-2px) skew(-5deg);
+}
+.hall-foot {
+  justify-content: space-between;
+  margin: 0 var(--pad);
+  padding: 22px 0;
+  color: #fff;
+  font-size: 12px;
+  letter-spacing: 0.1em;
+}
+.hall-foot span:first-child:before {
+  content: '';
+  display: inline-block;
+  border-radius: 50%;
+  height: 7px;
+  width: 7px;
+  background: #56eeb5;
+  box-shadow: 0 0 10px #56eeb5;
+  margin-right: 10px;
+}
+.hall-foot span:last-child {
+  font:
+    15px Display,
+    sans-serif;
+  letter-spacing: 2px;
+}
+@media (max-width: 760px) {
+  #lobby::before {
+    background-position: 74% top;
+  }
+  #lobby::after {
+    background: linear-gradient(#090e254d 16%, #09102638 35%, #08102cbd 60%, #080e22f2);
+  }
+  .hall-content {
+    width: min(435px, 100% - 2 * var(--pad));
+    margin: auto var(--pad) 0;
+    padding: 70px 0 10px;
+  }
+  #lobby h1 {
+    font-size: clamp(48px, 14.7vw, 70px);
+    margin: 8px 0 12px;
+  }
+  .hall-logo {
+    font-size: 27px;
+    gap: 4px;
+  }
+  .hall-logo svg {
+    width: 26px;
+    height: 26px;
+  }
+  .hall-bar {
+    gap: 14px;
+    min-height: 64px;
+    justify-content: space-between;
+    padding: 0 14px;
+  }
+  .hall-tools {
+    margin: 0;
+  }
+  #lobby .hall-tabs button {
+    font-size: 14px;
+    letter-spacing: 0;
+  }
+  .hall-tabs .icon,
+  .hall-tools span,
+  #hall-full {
+    display: none;
+  }
+  .hall-label {
+    margin-top: 30px;
+  }
+  #campuses button b {
+    font-size: 13px;
+  }
+  #hall-info {
+    font-size: 14px;
+  }
+  .hall-kicker {
+    font-size: 15px;
+  }
+}
+@media (max-height: 570px) and (orientation: landscape) {
+  .hall-content {
+    padding: 18px 0;
+    width: min(380px, 55vw);
+  }
+  #lobby h1 {
+    font-size: 42px;
+    margin: 3px 0;
+  }
+  .hall-label,
+  .hall-foot {
+    display: none;
+  }
+  #campuses button {
+    height: 65px;
+    margin-top: 14px;
+  }
+  #lobby #launch {
+    height: 45px;
+    margin-top: 12px;
+    font-size: 18px;
+  }
+}
+body[data-screen='lobby'] > header,
+body[data-screen='lobby'] #viewport,
+body[data-screen='royale'] > header,
+body[data-screen='royale'] #viewport > :not(#loader, #canvas) {
+  display: none;
+}
+body[data-screen='royale'] #viewport {
+  inset: 0;
+}
+#hall-info {
+  color: #fff;
+}
+.hall-logo span {
+  font:
+    900 23px/1.12 'PingFang SC',
+    'Microsoft Yahei',
+    sans-serif;
+  letter-spacing: 0.03em;
+}
+.hall-logo small {
+  font:
+    12px/1.2 Display,
+    sans-serif;
+  display: block;
+  letter-spacing: 1.35px;
+  margin-top: 2px;
+}
+@media (max-width: 760px) {
+  .hall-logo span {
+    font-size: 15px;
+  }
+  .hall-logo small {
+    font-size: 8px;
+    letter-spacing: 0.8px;
+  }
+  .hall-logo svg {
+    width: 22px;
+    height: 22px;
+  }
+  .hall-bar {
+    gap: 6px;
+  }
+  .hall-tabs {
+    gap: 11px;
+  }
+}
+@media (max-width: 380px) {
+  .hall-logo svg {
+    display: none;
+  }
+  #lobby .hall-tabs button {
+    font-size: 13px;
+  }
+}

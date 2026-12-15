@@ -1,0 +1,36 @@
+{
+  "name": "campus-games",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "repository": "github:CampusGames/campus-games",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "dev": "vite",
+    "start": "npm run build:local && vite preview --mode localweb --host 127.0.0.1 --port 4188 --strictPort",
+    "preview": "vite preview",
+    "create:map": "node scripts/create-map.mjs",
+    "import:zgca": "node scripts/import-zgca.mjs",
+    "check:maps": "node scripts/check-maps.mjs",
+    "test": "npm run check:maps && node --test tests/*.test.js",
+    "build": "npm run check:maps && vite build && vite build --mode portable",
+    "build:local": "npm run check:maps && vite build --mode localweb",
+    "offline": "npm run check:maps && vite build --mode offline",
+    "playtest": "node tests/browser.mjs",
+    "format": "prettier --write src tests scripts templates/map/*.js templates/map/*.json vite.config.js index.html",
+    "previews": "node scripts/previews.mjs"
+  },
+  "dependencies": {
+    "lucide": "0.545.0",
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "ajv": "8.20.0",
+    "playwright": "1.58.2",
+    "prettier": "3.6.2",
+    "vite": "7.3.8"
+  }
+}

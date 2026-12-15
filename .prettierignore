@@ -1,0 +1,9 @@
+node_modules
+dist
+dist-offline
+.local
+.playtest
+src/maps/*/local
+src/maps/*/campus.json
+campus-games.html
+package-lock.json

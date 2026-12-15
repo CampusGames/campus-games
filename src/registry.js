@@ -1,0 +1,25 @@
+import * as localMaps from '#overlays'
+const manifests = import.meta.glob('./maps/*/map.json', { eager: true, import: 'default' })
+const pictures = import.meta.glob('./maps/*/*.webp', { eager: true, import: 'default', query: '?url' })
+const models = import.meta.glob('./maps/*/model.glb', { import: 'default', query: '?url' })
+const scenes = import.meta.glob('./maps/*/scene.js')
+
+// Each campus has one manifest and one scene. A local import is optional on
+// disk, so only list campuses with a model available in this build.
+export const maps = Object.values(manifests)
+  .sort((a, b) => a.order - b.order)
+  .flatMap((map) => {
+    const root = './maps/' + map.id + '/'
+    const local = !!localMaps.scenes[root + 'local/scene.js']
+    const base = local ? root + 'local/' : root
+    const scene = (local ? localMaps.scenes : scenes)[base + 'scene.js']
+    const model = models[base + 'model.glb']
+    if (!scene && !model) return []
+    const picture = (name) => (local ? localMaps.pictures : pictures)[base + name + '.webp']
+    const loadModel = async () => {
+      const { loadGLB } = await import('./view/glb.js')
+      const url = await model()
+      return { createScene: (map) => loadGLB(url, map) }
+    }
+    return [{ ...map, local, picture, load: scene || loadModel }]
+  })

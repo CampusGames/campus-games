@@ -1,0 +1,71 @@
+# Campus Games
+
+[简体中文](README.md) · [Map format](docs/maps.md) · [Contributing](CONTRIBUTING.md) · [Credits and licenses](NOTICE.md)
+
+Explore a 3D campus in your browser, mark a building that needs a correction, or play a solo match against 11 AI opponents on the same map. The game runs locally without an account. The interface is in Chinese. The 3D view requires WebGL 2.
+
+![A view of the historic campus at Wuhan University](src/maps/whu/preview.webp)
+
+## Run locally
+
+Install Node.js 22.13 or later. Then run these commands.
+
+```sh
+git clone https://github.com/CampusGames/campus-games.git
+cd campus-games
+npm ci
+npm start
+```
+
+Keep the terminal open. Visit the [lobby](http://127.0.0.1:4188/), [explore Wuhan University](http://127.0.0.1:4188/#whu), or [start a match](http://127.0.0.1:4188/#royale/whu). These links point to your local server.
+
+The default build includes Wuhan University. The optional Beijing Zhongguancun Academy scene requires a [local import](README.md#接入北京中关村学院). Keep its model, previews, and any offline builds containing it on your machine while redistribution rights remain unconfirmed.
+
+## Play
+
+| Mode | Controls |
+| --- | --- |
+| Campus Explorer · 校园漫游 | Press 1 to orbit, 2 to walk or 3 to fly. Use WASD to move, Shift to speed up and Space to jump. Use Q and E to descend and ascend in flight. |
+| Survey a map | Press / to search, M for the map, L for layers or N to place a note. Export notes and map edits as JSON before clearing browser storage. |
+| Battle Royale · 光圈对决 | Stay inside the shrinking circle. Move with WASD, look with the mouse, fire with left click or J, and recharge with R. Press Esc or P to pause. |
+
+## Make a campus
+
+After installing dependencies, create a map using an ID of your choice. IDs start with a lowercase letter and may contain lowercase letters, digits and hyphens, up to 48 characters.
+
+```sh
+npm run create:map -- my-campus
+npm run dev
+```
+
+Append `#my-campus` to the development URL to explore the fictional example campus. Try `#royale/my-campus` to test the other mode. The generator preserves existing directories.
+
+1. Edit the name, bounds, camera and landmarks in `src/maps/my-campus/map.json`. Keep the ID equal to the directory name. The [schema](docs/map.schema.json) defines the fields. Coordinates use metres with east along +X, up along +Y and south along +Z.
+2. Edit `scene.js` to move the buildings, or remove it and add a self-contained `model.glb` for a flat campus. If both exist, the game loads `scene.js`.
+3. Replace the sample credits in `CREDITS.md` and the short attribution in `map.json`. Document sources, redistribution permissions and known inaccuracies.
+4. Regenerate the images, including a top-down view, and validate the map.
+
+```sh
+npx playwright install chromium
+npm run previews -- my-campus --overview
+npm run check:maps
+```
+
+Open a pull request for one campus at a time. If you maintain a separate repository, [propose a map](https://github.com/CampusGames/campus-games/issues/new?template=new-map.md) with the repository URL, a specific revision, licensing details and a way to test it. Integration is reviewed manually. For new game modes, describe the objective, end conditions and map requirements in an issue.
+
+## Test and distribute
+
+```sh
+npm test
+npm run build
+npx playwright install chromium
+npm run playtest
+npm run offline
+npm run playtest -- --offline
+```
+
+`npm run build` creates the public site in `dist/`, including a portable `dist/campus-games.html`. Use `npm run preview` to check the site locally. The separate `npm run offline` command creates a root-level `campus-games.html` that includes any locally imported maps. Keep that file private.
+
+## Licensing
+
+Original project code uses the [MIT License](LICENSE). See the [source notes](NOTICE.md) and each campus's credits for asset licenses. The [Wuhan University dataset](src/maps/whu/campus.json) derives from © OpenStreetMap contributors and is distributed under [ODbL 1.0](https://www.openstreetmap.org/copyright). These unofficial models contain estimates. Do not rely on them for navigation or measurement.
