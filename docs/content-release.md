@@ -10,7 +10,7 @@
 
 ## 本地复核
 
-把 `community`、`map-whu`、`map-zgca`、`mode-royale` 和 `mode-kart` 放在同一个父目录中。以下命令假定它们放在与平台同级的 `campus-games-content/` 下。从平台根目录运行。
+把 `community`、`map-whu`、`map-zgca`、`mode-royale`、`mode-pulse` 和 `mode-kart` 放在同一个父目录中。以下命令假定它们放在与平台同级的 `campus-games-content/` 下。从平台根目录运行。
 
 ```sh
 npm ci
@@ -46,7 +46,7 @@ npm run preview:content
 
 ```sh
 works=../campus-games-content
-npm run content:lock -- "$works/community/next.lock.json" "$works/map-whu" "$works/map-zgca" "$works/mode-royale" "$works/mode-kart"
+npm run content:lock -- "$works/community/next.lock.json" "$works/map-whu" "$works/map-zgca" "$works/mode-royale" "$works/mode-kart" "$works/mode-pulse"
 npm run content:build -- "$works/community/next.lock.json"
 npm run test:combinations
 npm run preview:content

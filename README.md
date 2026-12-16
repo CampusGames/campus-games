@@ -2,18 +2,18 @@
 
 [**在线试玩**](https://campusgames.github.io/campus-games/) · [English](README.en.md) · [制作地图](docs/maps.md) · [独立发布地图与玩法](docs/creators.md) · [贡献指南](CONTRIBUTING.md) · [来源与许可](NOTICE.md)
 
-Campus Games 是一个可以自己添加地图的 3D 校园游戏平台。在浏览器里漫游武汉大学和北京中关村学院、标注建筑细节，在光圈对决中挑战 11 名 AI 对手，或驾驶卡丁车与 5 名对手竞速三圈。无需注册，三维场景需要 WebGL 2。
+Campus Games 是一个可以自己添加地图的 3D 校园游戏平台。在浏览器里漫游武汉大学和北京中关村学院、标注建筑细节，参加 4 对 4 的脉冲枪战，在光圈对决中挑战 11 名 AI 对手，或驾驶卡丁车与 5 名对手竞速三圈。无需注册，三维场景需要 WebGL 2。
 
 | 校园 | 范围 | 地标 | 在线体验 |
 | --- | --- | --- | --- |
-| 武汉大学 | 珞珈山校区，含三个学部 | 34 | [校园漫游](https://campusgames.github.io/campus-games/#whu) · [光圈对决](https://campusgames.github.io/campus-games/#royale/whu) · [卡丁竞速](https://campusgames.github.io/campus-games/#play/kart/whu) |
-| 北京中关村学院 | 大牛房校区 C 区、D 区及周边，含 C2 学生公寓 | 17 | [校园漫游](https://campusgames.github.io/campus-games/#zgca) · [光圈对决](https://campusgames.github.io/campus-games/#royale/zgca) · [卡丁竞速](https://campusgames.github.io/campus-games/#play/kart/zgca) · [C2 正门](https://campusgames.github.io/campus-games/#zgca/c2) |
+| 武汉大学 | 珞珈山校区，含三个学部 | 34 | [校园漫游](https://campusgames.github.io/campus-games/#whu) · [光圈对决](https://campusgames.github.io/campus-games/#royale/whu) · [脉冲枪战](https://campusgames.github.io/campus-games/#play/pulse/whu) · [卡丁竞速](https://campusgames.github.io/campus-games/#play/kart/whu) |
+| 北京中关村学院 | 大牛房校区 C 区、D 区及周边，含 C2 学生公寓 | 17 | [校园漫游](https://campusgames.github.io/campus-games/#zgca) · [光圈对决](https://campusgames.github.io/campus-games/#royale/zgca) · [脉冲枪战](https://campusgames.github.io/campus-games/#play/pulse/zgca) · [卡丁竞速](https://campusgames.github.io/campus-games/#play/kart/zgca) · [C2 正门](https://campusgames.github.io/campus-games/#zgca/c2) |
 
 ![武汉大学樱顶，三维场景渲染](https://raw.githubusercontent.com/CampusGames/map-whu/v1.0.0/src/maps/whu/preview.webp)
 
 ## 开始使用
 
-从源码启动需要 Git 和 Node.js 22.13 或更高版本。首次运行 `npm start` 需要联网。平台按 [official.ref](official.ref) 指定的社区清单获取[武汉大学](https://github.com/CampusGames/map-whu)、[北京中关村学院](https://github.com/CampusGames/map-zgca)、[光圈对决](https://github.com/CampusGames/mode-royale)和[卡丁竞速](https://github.com/CampusGames/mode-kart)。校验通过后缓存在 `.local/official/`，之后可断网启动。校园漫游由平台提供。
+从源码启动需要 Git 和 Node.js 22.13 或更高版本。首次运行 `npm start` 需要联网。平台按 [official.ref](official.ref) 指定的社区清单获取[武汉大学](https://github.com/CampusGames/map-whu)、[北京中关村学院](https://github.com/CampusGames/map-zgca)、[光圈对决](https://github.com/CampusGames/mode-royale)、[脉冲枪战](https://github.com/CampusGames/mode-pulse)和[卡丁竞速](https://github.com/CampusGames/mode-kart)。校验通过后缓存在 `.local/official/`，之后可断网启动。校园漫游由平台提供。
 
 ```sh
 git clone https://github.com/CampusGames/campus-games.git
@@ -67,6 +67,19 @@ npm run offline
 在首页选择「卡丁竞速」和校园，进入赛道选好车色后开始比赛。[武汉大学的樱花环线](https://campusgames.github.io/campus-games/#play/kart/whu)和[北京中关村学院的学园疾风](https://campusgames.github.io/campus-games/#play/kart/zgca)各跑三圈，浏览器按校园保存最佳成绩。
 
 W 加速，S 刹车，A / D 控制走线。转弯时按住 Shift 漂移，出现火花后松开小喷。青色箭头能加速并补充能量，氮气满后按空格喷射。R 回正，Esc 或 P 暂停。触屏默认自动加速。更多操作见[玩法仓库](https://github.com/CampusGames/mode-kart)。
+
+## 脉冲枪战
+
+在大厅选择「脉冲枪战」和校园，或直接进入[武汉大学九一二操场](https://campusgames.github.io/campus-games/#play/pulse/whu)或[北京中关村学院西侧足球场](https://campusgames.github.io/campus-games/#play/pulse/zgca)。两张地图都使用固定范围的虚拟竞赛场地。你和 3 名电脑队友组成蓝队，与 4 名电脑对手比赛。每次淘汰得 1 分，先得 20 分或 4 分钟结束时领先的队伍获胜，比分相同则为平局。
+
+开局选择主武器、手枪、头盔和背心。五个类别各有 4 款原创型号。游戏按头部、躯干、手臂和腿部分别计算伤害，头盔和背心有各自的耐久。出局后自动重返赛场并补满装备。按 B 可调整装备，比赛中切换护具不会恢复耐久。
+
+- WASD 移动，Shift 加速，空格跳跃，按住 C 下蹲。
+- 鼠标转向，左键射击，按住右键瞄准，R 换弹，1 / 2 切换主副武器。浏览器不支持鼠标锁定时可拖动视角，或用方向键转向，J 射击，F 切换瞄准。
+- 3 / 4 / 5 分别使用手雷、烟雾弹和闪光弹。也可按 T 切换，G 使用。P 暂停，可查看伤害统计并分别调整转向和开镜灵敏度。L 重试锁定鼠标，M 切换声音。
+- 手机建议横屏。左侧摇杆移动，右侧拖动转向，点按屏幕按钮操作。点击右下角装备名切换主副武器，点击弹量换弹。
+
+[独立玩法源码](https://github.com/CampusGames/mode-pulse) · [下载离线版](https://campusgames.github.io/mode-pulse/campus-games.html)
 
 ## 光圈对决
 
