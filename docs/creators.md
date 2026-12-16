@@ -28,7 +28,7 @@ npm run content:export -- mode template ../mode-hunt
 
 - 地图作者编辑 `src/maps/ginkgo/map.json`，参考[地图格式](maps.md)替换场景、地标和预览图。模板是虚构校园。
 - 玩法作者从[校园寻宝](../templates/mode/)开始，编辑 `src/modes/hunt/mode.json` 的标题、操作说明和要求，在 `index.js` 里实现规则。大厅会自动读取已打包的模式。
-- 两类作品都要更新 `CREDITS.md`，保留原作者、素材来源与许可。变更模型或地理数据前，核对作品自己的使用范围。中关村学院的授权说明见[地图署名](https://github.com/CampusGames/map-zgca/blob/v1.0.0/src/maps/zgca/CREDITS.md)，武大地理数据见[数据来源](https://github.com/CampusGames/map-whu/blob/v1.0.0/src/maps/whu/SOURCES.md)。
+- 两类作品都要更新 `CREDITS.md`，保留原作者、素材来源与许可。变更模型或地理数据前，核对作品自己的使用范围。中关村学院的授权说明见[地图署名](https://github.com/CampusGames/map-zgca/blob/v1.1.0/src/maps/zgca/CREDITS.md)，武大地理数据见[数据来源](https://github.com/CampusGames/map-whu/blob/v1.0.0/src/maps/whu/SOURCES.md)。
 
 在作品仓库运行 `npm test` 和 `npm run build`。将 `dist-content/` 发布到自己的静态站点即可试玩。也可双击 `dist-content/campus-games.html` 断网体验。新建的本地目录需要由作者自行选择版本库和发布地址。不要提交构建产物或本机素材。
 

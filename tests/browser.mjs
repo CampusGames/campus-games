@@ -58,8 +58,11 @@ try {
     const bundled = existsSync(root + 'scene.js') || existsSync(root + 'model.glb')
     if (!bundled && !(offline && existsSync(local + '/scene.js'))) return []
     const map = JSON.parse(readFileSync(root + 'map.json', 'utf8'))
-    if (offline && existsSync(local + '/scene.js') && existsSync(local + '/places.json'))
-      map.places.push(...JSON.parse(readFileSync(local + '/places.json', 'utf8')))
+    if (offline && existsSync(local + '/scene.js') && existsSync(local + '/places.json')) {
+      const extra = JSON.parse(readFileSync(local + '/places.json', 'utf8'))
+      const known = new Set(map.places.map((place) => place.id))
+      map.places.push(...extra.filter((place) => !known.has(place.id)))
+    }
     return [map]
   })
   const ids = available.map((map) => map.id).sort()

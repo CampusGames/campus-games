@@ -1,3 +1,4 @@
+import { mergePlaces } from './core/manifest.js'
 import { contentPaths } from './content-paths.js'
 import * as localMaps from '#overlays'
 const manifests = contentPaths(
@@ -39,6 +40,6 @@ export const maps = Object.values(manifests)
       return { createScene: (map) => loadGLB(url, map) }
     }
     const extra = local && localMaps.places[base + 'places.json']
-    const places = extra ? map.places.concat(extra) : map.places
+    const places = extra ? mergePlaces(map.places, extra) : map.places
     return [{ ...map, places, local, picture, load: scene || loadModel }]
   })

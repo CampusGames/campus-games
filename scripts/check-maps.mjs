@@ -1,7 +1,7 @@
 import { sources } from './sources.mjs'
 import { readFileSync, existsSync } from 'node:fs'
 import Ajv from 'ajv'
-import { checkMap } from '../src/core/manifest.js'
+import { checkMap, mergePlaces } from '../src/core/manifest.js'
 const read = (path) => JSON.parse(readFileSync(path, 'utf8'))
 const validate = new Ajv({ allErrors: true }).compile(read('docs/map.schema.json'))
 let available = 0
@@ -15,10 +15,10 @@ for (const { id: name, src: root, local } of sources('map')) {
   if (existsSync(local + '/scene.js') && existsSync(local + '/places.json')) {
     const places = read(local + '/places.json')
     if (!Array.isArray(places)) throw Error(local + '/places.json 应为地标数组')
-    const augmented = { ...map, places: map.places.concat(places) }
+    const augmented = { ...map, places: mergePlaces(map.places, places) }
     if (!validate(augmented)) throw Error(root + '/local ' + JSON.stringify(validate.errors))
     checkMap(augmented)
-    console.log('✓', map.name, '本机追加', places.length, '个地标')
+    console.log('✓', map.name, '含本机内容共', augmented.places.length, '个地标')
   }
   const external = existsSync(root + '/adapter.js')
   const bundled = existsSync(root + '/scene.js') || existsSync(root + '/model.glb')

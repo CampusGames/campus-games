@@ -32,3 +32,18 @@ export function contains(o, x, z, y) {
     dz = z - w
   return Math.abs(c * dx - s * dz) < width / 2 + 0.27 && Math.abs(s * dx + c * dz) < depth / 2 + 0.27
 }
+
+// A local landmark may have been promoted to the official map since the last import.
+// Keep the local camera on this machine and retain the official ordering.
+export function mergePlaces(official, additions) {
+  const places = [...official]
+  const index = new Map(places.map((p, i) => [p.id, i]))
+  const seen = new Set()
+  for (const place of additions) {
+    if (seen.has(place.id)) throw Error('本机地标标识重复 ' + place.id)
+    seen.add(place.id)
+    if (index.has(place.id)) places[index.get(place.id)] = place
+    else places.push(place)
+  }
+  return places
+}
