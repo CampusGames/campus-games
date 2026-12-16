@@ -96,14 +96,16 @@ export function surface(material, kind) {
 
 export function standardize(terrain) {
   const { scene } = terrain
+  // Some campuses bake their own sky and sun into the glass reflection probes.
+  const native = terrain.nativeLighting === true
   const layers = { structure: [], trees: [], ground: [], other: [] }
   scene.traverse((o) => {
-    if (o.isHemisphereLight) {
+    if (!native && o.isHemisphereLight) {
       o.color.set(daylight.sky)
       o.groundColor.set(daylight.bounce)
       o.intensity = daylight.ambient
     }
-    if (o.isDirectionalLight) {
+    if (!native && o.isDirectionalLight) {
       o.color.set(daylight.sun)
       o.intensity = daylight.power
       const reach = o.position.distanceTo(o.target.position)
@@ -111,7 +113,7 @@ export function standardize(terrain) {
     }
     if (!o.isMesh || !o.visible) return
     if (o.material.isShaderMaterial && o.geometry.type === 'SphereGeometry') {
-      o.visible = false
+      if (!native) o.visible = false
       return
     }
     const k = o.userData.kind
@@ -127,6 +129,8 @@ export function standardize(terrain) {
     o.userData.layer = layer
     ;(layers[layer] || layers.other).push(o)
   })
+  terrain.layers = layers
+  if (native) return terrain
   scene.add(sky())
   scene.fog = new T.FogExp2(daylight.mist, 0.0026)
   const update = terrain.update
@@ -136,7 +140,6 @@ export function standardize(terrain) {
     scene.fog.density =
       ((terrain.fogScale ?? 1) * 0.00325) / (1 + Math.max(0, camera.position.y - 38) * 0.006)
   }
-  terrain.layers = layers
   return terrain
 }
 

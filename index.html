@@ -36,7 +36,7 @@
           id="contribute"
           class="blue"
           aria-expanded="false"
-          aria-controls="placement popup"
+          aria-controls="placement"
           title="选点提出修改建议 (N)"
         >
           <i data-icon="add"></i>修改
@@ -71,10 +71,9 @@
       <div id="placement" class="panel" hidden>
         <i data-icon="pin"></i>
         <div role="status">
-          <strong>点选要修改的位置</strong>
-          <p>点击场景或小地图，再添加实景资料</p>
+          <strong>点选需要改进的位置</strong>
+          <p>在场景或小地图上选点，再写建议</p>
         </div>
-        <button id="local-tools" aria-controls="popup">本机工具</button>
         <button id="cancel-placement" aria-label="取消选点" title="取消选点 (Esc)">
           <i data-icon="close"></i>
         </button>
@@ -94,6 +93,14 @@
             <i data-icon="home"></i>
           </button>
           <button id="fit" title="俯瞰全校" aria-label="俯瞰全校"><i data-icon="fit"></i></button>
+        </div>
+        <div id="lift" class="panel stack" hidden>
+          <button data-dir="1" title="上升 (E) · 按住连续上升" aria-label="上升" aria-keyshortcuts="E">
+            <i data-icon="up"></i>
+          </button>
+          <button data-dir="-1" title="下降 (Q) · 按住连续下降" aria-label="下降" aria-keyshortcuts="Q">
+            <i data-icon="down"></i>
+          </button>
         </div>
         <div class="panel stack">
           <button id="plus" title="放大" aria-label="放大"><i data-icon="plus"></i></button>
@@ -129,10 +136,6 @@
         </nav>
       </div>
       <div id="joystick" hidden><b></b></div>
-      <div id="lift" hidden>
-        <button class="panel" aria-label="上升" data-dir="1"><i data-icon="up"></i></button
-        ><button class="panel" aria-label="下降" data-dir="-1"><i data-icon="down"></i></button>
-      </div>
       <footer><button id="source"></button><span id="coords"></span><span id="scale"></span></footer>
       <div id="loader" role="status" aria-live="polite">
         <div id="loading-box" class="panel">

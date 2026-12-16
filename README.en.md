@@ -25,8 +25,8 @@ The first start downloads and verifies the maps, [Battle Royale](https://github.
 
 | Mode | Controls |
 | --- | --- |
-| Campus Explorer · 校园漫游 | Press 1 to orbit, 2 to walk or 3 to fly. Use WASD to move, Shift to speed up and Space to jump. Use Q and E to descend and ascend in flight. |
-| Survey a map | Click a landmark name in the scene or the list to jump there. Press / to search, M for the map, L for view settings (查看) or N to suggest a change (修改). Export notes and map edits as JSON before clearing browser storage. |
+| Campus Explorer · 校园漫游 | Press 1 to orbit, 2 to walk or 3 to fly. Use WASD to move, Shift to speed up and Space to jump. In orbit or flight, press E to rise or Q to descend. Tap the arrows on the right for small adjustments or hold them to keep moving. |
+| Survey a map | Click a landmark name in the scene or the list to jump there. Press / to search, M for the map, L for view settings (查看) or N to suggest a change (修改). |
 | Campus Kart · 卡丁竞速 | Choose [Wuhan University](https://campusgames.github.io/campus-games/#play/kart/whu) or [Beijing Zhongguancun Academy](https://campusgames.github.io/campus-games/#play/kart/zgca). Drive with WASD. Hold Shift while steering, then release when sparks appear. Press Space for nitro. Touch controls accelerate automatically. |
 | Pulse Arena · 脉冲枪战 | Move with WASD, jump with Space, sprint with Shift and crouch with C. Use the mouse to look, left click or J to fire, right click or F to aim, R to reload and 1 / 2 to switch. Use 3 / 4 / 5 for throwable items, B to change equipment, P to pause and adjust look and zoom sensitivity, L to retry pointer lock and M to toggle sound. On touch screens use the left stick and drag on the right to look. |
 | Battle Royale · 光圈对决 | Stay inside the shrinking circle. Move with WASD, look with the mouse, fire with left click or J, and recharge with R. Press Esc or P to pause. |
@@ -35,9 +35,9 @@ The first start downloads and verifies the maps, [Battle Royale](https://github.
 
 ## Contribute map references
 
-In Campus Explorer, choose **修改**, pick a point on the model or minimap, and specify the building, floor and correction. Attach up to 10 photos, videos or PDF plans (100 MB total). Only share material you have permission to provide. Remove sensitive details and location metadata first.
+In Campus Explorer, choose **修改**, pick a point on the model or minimap, and describe what should change. A text suggestion is enough. You can add a floor or building name and attach up to 10 photos, videos or PDF plans (100 MB total). Only share material you have permission to provide. Remove sensitive details and location metadata first.
 
-`npm start` includes a [local inbox](http://127.0.0.1:4188/admin/) with a temporary admin key printed in the terminal. Public sites can connect a separate private upload service. Offline and unconfigured builds export a ZIP for private handoff. Maintainers can use **修改 → 本机工具 → 导入标注** to import its `review.json` and revisit the spot. See the [deployment guide in Chinese](docs/submissions.md).
+`npm start` includes a [local inbox](http://127.0.0.1:4188/admin/) with a temporary admin key printed in the terminal. Public sites can connect a separate private upload service. Offline and unconfigured builds export a ZIP for private handoff. Maintainers can open **查看位置** in the inbox to revisit the selected point and camera view. They review suggestions and publish accepted changes for all players. Old browser drafts no longer override the published map. See the [deployment guide in Chinese](docs/submissions.md).
 
 ## Make a campus
 

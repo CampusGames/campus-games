@@ -44,6 +44,7 @@ try {
     await page.evaluate(async (id) => {
       const { maps } = await import('/src/registry.js')
       const { runtime, defaults } = await import('/src/view/runtime.js')
+      const { clampFov } = await import('/src/core/camera.js')
       const map = maps.find((m) => m.id === id)
       document.body.style.cssText = 'margin:0;width:800px;height:510px'
       const view = await runtime(map, document.body, defaults)
@@ -70,7 +71,11 @@ try {
           terrain.scene.fog.density = fog
           out.width = out.height = 768
         } else {
-          control.jump(p || map.home, 'orbit')
+          const fov = p && terrain.placeFov?.(p, camera.aspect)
+          const walkIn = p && (Number.isFinite(fov) || terrain.walkIn?.(p))
+          if (!walkIn) control.jump(p || map.home, 'orbit')
+          camera.fov = Number.isFinite(fov) ? clampFov(fov) : walkIn ? 66 : 52
+          camera.updateProjectionMatrix()
           view.draw(1)
           out.width = p ? 206 : 800
           out.height = p ? 135 : 510

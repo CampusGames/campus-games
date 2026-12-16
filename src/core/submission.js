@@ -16,7 +16,6 @@ export function storageName(index, name) {
 }
 
 export function checkFiles(files) {
-  if (!files.length) throw Error('请先添加参考资料')
   if (files.length > maxFiles) throw Error('每次最多添加 10 个文件')
   let total = 0
   for (const file of files) {
@@ -27,15 +26,15 @@ export function checkFiles(files) {
   if (total > maxBytes) throw Error('资料合计不能超过 100 MB，请分批提交')
 }
 
-// Only one point and its view travel with the files. Never include the local notebook.
+// A suggestion always includes one location and camera view. Attachments are optional.
 export function submission(map, data, files, id) {
   checkFiles(files)
   if (data?.map !== map.id || data.variant !== variant(map) || data.mapVersion !== map.version)
     throw Error('校园或版本不匹配，请刷新地图')
-  if (data.consent !== true) throw Error('请确认资料来源和隐私')
+  if (files.length && data.consent !== true) throw Error('请确认资料来源和隐私')
   if (!['scene', 'minimap', 'note'].includes(data.source)) throw Error('选点方式无效')
   const [note] = importReview(map, exportReview(map, [{ ...data.note, id, done: false }]))
-  if (!note.area) throw Error('请填写楼栋、楼层或具体区域')
+  if (!note.area) note.area = data.source === 'minimap' ? '小地图选点' : '三维场景选点'
   const { x, z, size } = map.bounds
   if (Math.max(Math.abs(note.point[0] - x), Math.abs(note.point[2] - z)) > size / 2)
     throw Error('标记在校园范围外，请重新选点')
@@ -48,7 +47,7 @@ export function submission(map, data, files, id) {
     mapVersion: map.version,
     variant: variant(map),
     source: data.source,
-    consent: true,
+    consent: files.length > 0,
     note,
     files: files.map(({ name, size }, i) => ({
       name: storageName(i, name),

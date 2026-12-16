@@ -9,7 +9,7 @@ import { join } from 'node:path'
 import test from 'node:test'
 import { createInbox } from '../server/inbox.mjs'
 import { focus, orbitPose } from '../src/core/camera.js'
-import { exportReview, importReview } from '../src/core/review.js'
+import { exportReview, importReview, readReviewView, reviewHash } from '../src/core/review.js'
 import { checkFiles, maxBytes, submission } from '../src/core/submission.js'
 
 const map = JSON.parse(await readFile(workSource('map', 'zgca') + '/map.json', 'utf8'))
@@ -36,17 +36,32 @@ test('a submission carries one replayable view, with explicit floor and campus v
   assert.ok(Math.hypot(center.x - point[0], center.y - point[1], center.z - point[2]) < 0.001)
   assert.throws(() => importReview({ ...map, local: true }, review), /版本/)
   assert.throws(() => submission(map, { ...data, variant: 'local' }, files, 'test'), /版本/)
-  assert.throws(() => submission(map, { ...data, note: { ...note, area: ' ' } }, files, 'test'), /楼层/)
-  assert.throws(() => checkFiles([]), /添加/)
+
   assert.throws(() => checkFiles(Array(11).fill(files[0])), /10/)
   assert.throws(() => checkFiles([{ ...files[0], size: maxBytes }, ...files]), /100 MB/)
   assert.throws(() => checkFiles([{ name: 'test.jpg.html', size: 10 }]), /支持/)
 })
 
+test('review links preserve wide landmark views and reject out-of-range camera angles', () => {
+  for (const [fov, expected] of [
+    [24, 24],
+    [106, 106],
+    [121, 121],
+    [122, 52],
+    [23, 52],
+  ]) {
+    const entry = submission(map, { ...data, note: { ...note, fov } }, [], 'test')
+    const place = reviewHash(entry).split('/')[1]
+    assert.equal(readReviewView(map, place).fov, expected)
+  }
+})
+
 async function inbox(t) {
   const root = await mkdtemp(join(tmpdir(), 'campus-inbox-'))
   const token = randomUUID()
-  const service = createServer(createInbox({ root, origin: site, token }))
+  const service = createServer(
+    createInbox({ root, origin: site, gameURL: site + '/campus-games/', token }),
+  )
   service.listen(0, '127.0.0.1')
   await once(service, 'listening')
   t.after(async () => {
@@ -66,6 +81,34 @@ function form(payload = data) {
   body.append('files', new Blob([image]), '一层.WEBP')
   return body
 }
+
+test('a text-only suggestion reaches the same private inbox without file consent', async (t) => {
+  const { root, url, auth, post } = await inbox(t)
+  const body = new FormData()
+  body.append('submission', JSON.stringify({ ...data, consent: false, note: { ...note, area: '' } }))
+  const response = await post(body)
+  assert.equal(response.status, 201)
+  const { id } = await response.json()
+  assert.deepEqual(await readdir(join(root, id)), ['submission.json'])
+  const [entry] = await (await fetch(url, auth)).json()
+  assert.equal(entry.id, id)
+  assert.equal(entry.note.area, '三维场景选点')
+  assert.equal(entry.consent, false)
+  const urlView = new URL(entry.viewUrl)
+  assert.equal(urlView.pathname, '/campus-games/')
+  const [campus, view] = urlView.hash.slice(1).split('/')
+  assert.equal(campus, map.id)
+  assert.deepEqual(readReviewView(map, view), { point, pose: entry.note.pose, fov: note.fov })
+  assert.throws(() => readReviewView({ ...map, local: true }, view), /版本/)
+  assert.throws(() => readReviewView(map, '@{xxx'))
+  assert.ok(!decodeURIComponent(view).includes(note.text))
+  assert.ok(!view.includes(entry.id))
+  assert.deepEqual(entry.files, [])
+  assert.deepEqual(entry.note.point, note.point)
+  assert.equal(entry.note.text, note.text)
+  const zip = await fetch(url + '/' + id + '.zip', auth)
+  assert.ok(Buffer.from(await zip.arrayBuffer()).includes(Buffer.from(note.text)))
+})
 
 test('a valid multipart upload is private, downloadable and preserves original bytes', async (t) => {
   const { root, url, auth, post } = await inbox(t)

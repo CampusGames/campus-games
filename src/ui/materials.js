@@ -1,3 +1,5 @@
+import { eye } from '../core/camera.js'
+import { download } from './download.js'
 import { categories, variant } from '../core/review.js'
 import { checkFiles, extensions, submission, submissionZip } from '../core/submission.js'
 import { $, icon, esc } from './icons.js'
@@ -7,14 +9,14 @@ function destination() {
   if (location.protocol === 'file:') return
   if (import.meta.env.DEV || import.meta.env.MODE === 'localweb') {
     if (['127.0.0.1', 'localhost', '[::1]'].includes(location.hostname))
-      return { url: '/api/submissions', label: '本机收件箱，仅保存在这台电脑' }
+      return { url: '/api/submissions', label: '管理员收件箱（本机测试）' }
     return
   }
   if (import.meta.env.MODE !== 'production' || !import.meta.env.VITE_SUBMISSIONS_URL) return
   if (!URL.canParse(import.meta.env.VITE_SUBMISSIONS_URL)) return
   const url = new URL(import.meta.env.VITE_SUBMISSIONS_URL)
   if (url.protocol === 'https:' && !url.username && !url.password)
-    return { url: url.href, label: '维护者收件箱 · ' + url.host }
+    return { url: url.href, label: '管理员收件箱 · ' + url.host }
 }
 
 function upload(target, data, files, status, signal) {
@@ -76,53 +78,72 @@ const sizeLabel = (bytes) =>
     ? Math.max(1, Math.ceil(bytes / 1024)) + ' KB'
     : (bytes / 1024 ** 2).toFixed(1) + ' MB'
 
-export function materials(app, note, download, saveNote) {
-  const { map } = app.view
+const materialTips = {
+  建筑结构: '外观拍照片，路线录短视频，布局用平面图。',
+  材质贴图: '建议在自然光下拍近照，再用全景标明位置。',
+  地形道路: '坡道和台阶拍侧面，路口走向录短视频。',
+  植被环境: '建议拍带周边地标的全景，注明拍摄季节。',
+  碰撞通行: '建议录下游戏中从正常行走到卡住的过程。',
+  其他: '细节拍照片，过程录短视频，位置可画示意图。',
+}
+
+export function materials(app, point, minimapPose) {
+  const { map, control, camera } = app.view
   const target = destination()
-  const source = note.source || (note.id ? 'note' : 'scene')
+  const source = minimapPose ? 'minimap' : 'scene'
+  const pose = minimapPose || { ...control.pose }
+  if (pose.mode === 'walk') pose.y = control.floor + eye
+  const fov = minimapPose ? 52 : camera.fov
   const files = []
-  const coords = note.point.map((v, i) => 'XYZ'[i] + ' ' + v.toFixed(1)).join('　')
-  const where = source === 'minimap' ? '小地图 · 地面高度' : '三维标注'
+  const coords = point.map((v, i) => 'XYZ'[i] + ' ' + v.toFixed(1)).join('　')
+  const where = minimapPose ? '小地图选点 · 地面高度' : '三维场景选点'
   app.dialog(
-    note.id ? '编辑本机标注' : '提出修改建议',
+    '提交改进建议',
     `
     <form id="materials">
       <div class="pin-summary">
         <div class="pin-preview">${icon('pin')}</div>
-        <div><strong>${esc(map.name)}</strong><small>${where} · ${map.local ? '本机模型' : '公开模型'}</small>
+        <div><strong>${esc(map.name)}</strong><small>${where}</small>
         <output>${coords} m</output></div>
       </div>
       <fieldset>
-        <div class="material-fields">
-          <label>具体位置<input id="area" type="text" required maxlength="80" placeholder="如 C2 楼三层电梯厅" value="${esc(note.area || nearby(map, note.point))}"></label>
-          <label>问题类型<select id="material-category">${categories.map((c) => '<option ' + (note.category === c ? 'selected' : '') + '>' + c + '</option>').join('')}</select></label>
-        </div>
-        <label>需要怎样修改？
-          <textarea id="description" required maxlength="800" placeholder="描述实景与模型的差别。可注明照片方向、视频时间点或图纸页码。">${esc(note.text || '')}</textarea>
+        <label>哪里需要改进？
+          <textarea id="description" required maxlength="800" placeholder="例如，C2 楼三层电梯厅缺少通往走廊的门。"></textarea>
         </label>
-        ${note.id ? '<label class="note-state">已修正<input id="done" type="checkbox" ' + (note.done ? 'checked' : '') + '></label>' : ''}
+        <div class="material-fields">
+          <label>位置补充（选填）<input id="area" type="text" maxlength="80" placeholder="楼栋、楼层或区域" value="${esc(nearby(map, point))}"></label>
+          <label>问题类型<select id="material-category">${categories.map((c) => '<option>' + c + '</option>').join('')}</select></label>
+        </div>
+        <details id="material-guide">
+          <summary title="查看素材示例">${icon('info')}<span id="material-tip" aria-live="polite"></span>${icon('down')}</summary>
+          <dl>
+            <dt>照片</dt><dd>先拍一张全景说明位置，再拍近照展示门窗、颜色或材质。</dd>
+            <dt>短视频</dt><dd>沿路线缓慢拍摄，在转角稍停。可在建议里注明关键画面是第几秒。</dd>
+            <dt>图纸</dt><dd>在平面图或设计图上圈出改动处，标明楼层和已知尺寸，保存为图片或 PDF。</dd>
+          </dl>
+          <p>选能说明问题的素材即可。请先脱敏，勿上传受限图纸或非公开区域影像。</p>
+        </details>
         <div>
           <input id="attachments" type="file" multiple hidden accept="${extensions.map((ext) => '.' + ext).join(',')}">
-          <button type="button" id="choose-files">
-            ${icon('upload')}<span>添加照片、视频或 PDF 图纸<small>点击或拖入 · 最多 10 个文件，合计 100 MB</small></span>
+          <button type="button" id="choose-files" aria-describedby="material-tip">
+            ${icon('upload')}<span>添加照片、视频或 PDF 图纸（选填）<small>点击或拖入 · 最多 10 个文件，合计 100 MB</small></span>
           </button>
           <div id="attachment-list"></div>
           <small id="file-total" hidden></small>
         </div>
         <label class="consent" hidden><input type="checkbox" id="consent" required disabled>
-          <span>我有权提供这些资料，已去除人脸、车牌、定位信息和敏感内容，同意维护者仅用于参考改图。</span>
+          <span>我有权提供这些资料，已去除人脸、车牌、定位信息和敏感内容，同意管理员仅用于参考改图。</span>
         </label>
       </fieldset>
-      <p class="destination">${target ? '提交至' + esc(target.label) + '。' : '当前未连接收件服务。导出后请将 ZIP 私下交给维护者。'}<span hidden>原文件将保留元数据。</span></p>
+      <p class="destination">${target ? '提交至' + esc(target.label) + '。建议经审核采纳后，地图会统一更新。' : '当前未连接收件服务。请导出建议包，私下交给管理员审核。'}<span hidden>原文件将保留元数据。</span></p>
       <p role="status" id="transfer" hidden></p>
       <div class="actions">
-        <button type="button" id="save">${icon('save')}${note.id ? '保存标注' : '仅保存标注'}</button>
-        <button type="submit" id="export-materials" ${target ? 'hidden' : 'class="blue" disabled'}>${icon('download')}导出 ZIP</button>
-        ${target ? '<button type="submit" class="blue" id="send-materials" disabled>' + icon('upload') + '提交资料</button>' : ''}
+        ${target ? '<button type="submit" class="blue" id="send-materials">' + icon('send') + '提交建议</button>' : ''}
+        <button type="submit" id="export-materials" ${target ? 'hidden' : 'class="blue"'}>${icon('download')}导出建议包（ZIP）</button>
       </div>
     </form>`,
   )
-  showPin(map, note.point)
+  showPin(map, point)
   const dialog = $('#dialog')
   const form = $('#materials')
   const picker = $('#attachments')
@@ -130,10 +151,16 @@ export function materials(app, note, download, saveNote) {
   const status = $('#transfer')
   const list = $('#attachment-list')
   const summary = $('#file-total')
-  const save = $('#save')
   const consent = $('#consent')
   const area = $('#area')
   const description = $('#description')
+  const category = $('#material-category')
+  const tip = $('#material-tip')
+  const showTip = () => {
+    tip.textContent = materialTips[category.value] || materialTips.其他
+  }
+  category.onchange = showTip
+  showTip()
   const controller = new AbortController()
   dialog.addEventListener(
     'close',
@@ -153,13 +180,9 @@ export function materials(app, note, download, saveNote) {
     list.replaceChildren()
     const attached = files.length > 0
     summary.hidden = !attached
-    save.hidden = attached
-    if ($('#done')) $('.note-state').hidden = attached
     $('.consent').hidden = $('.destination span').hidden = !attached
     consent.disabled = !attached
     consent.checked = false
-    $('#export-materials').hidden = !!target && !attached
-    form.querySelectorAll('button[type="submit"]').forEach((button) => (button.disabled = !attached))
     summary.textContent =
       '已选 ' + files.length + ' 个文件 · ' + sizeLabel(files.reduce((n, f) => n + f.size, 0))
     files.forEach((file, i) => {
@@ -200,45 +223,33 @@ export function materials(app, note, download, saveNote) {
     zone.classList.remove('over')
     add(event.dataTransfer.files)
   }
-  function fields() {
-    return {
-      point: note.point,
-      pose: note.pose,
-      fov: note.fov,
-      area: area.value.trim(),
-      category: $('#material-category').value,
-      text: description.value.trim(),
-    }
-  }
-  save.onclick = () => {
-    if (!description.value.trim()) {
-      message('请先写下需要修改的内容', true)
-      description.focus()
-      return
-    }
-    try {
-      saveNote({ ...fields(), done: !!$('#done')?.checked })
-    } catch (error) {
-      message(error.message, true)
-    }
-  }
   form.onsubmit = async (event) => {
     event.preventDefault()
-    if (!files.length) return
-    const send = event.submitter?.id === 'send-materials'
+    const send = target && event.submitter?.id !== 'export-materials'
     const data = {
       map: map.id,
       mapVersion: map.version,
       variant: variant(map),
       source,
       consent: consent.checked,
-      note: fields(),
+      note: {
+        point,
+        pose,
+        fov,
+        area: area.value.trim(),
+        category: category.value,
+        text: description.value.trim(),
+      },
     }
     const lock = (value) => {
       form.querySelectorAll('fieldset, button[type="submit"]').forEach((el) => (el.disabled = value))
     }
+    if (!data.note.text) {
+      message('请写下改进建议', true)
+      description.focus()
+      return
+    }
     try {
-      if (!data.note.text) throw Error('请描述希望修改的内容')
       const entry = submission(map, data, files, crypto.randomUUID?.() || 'pin-' + Date.now())
       lock(true)
       if (!send) {
@@ -246,18 +257,20 @@ export function materials(app, note, download, saveNote) {
         const zip = await submissionZip(entry, (_, i) => files[i]).blob()
         if (controller.signal.aborted) return
         download(map.id + '-' + entry.id + '.zip', zip)
-        message('已生成 ZIP，尚未上传。请私下转交给维护者。')
+        message('已生成 ZIP，尚未提交。请私下转交给管理员。')
         return
       }
-      message('正在上传…')
+      message('正在提交…')
       const id = await upload(target.url, data, files, status, controller.signal)
       if (controller.signal.aborted) return
-      form.innerHTML = `<div class="receipt">${icon('check')}<strong>资料已送达</strong>
-        <p>${esc(target.label)}<br>${esc(data.note.area)} · ${files.length} 个附件</p>
+      form.innerHTML = `<div class="receipt">${icon('check')}<strong>建议已提交，等待管理员审核</strong>
+        <p>${esc(target.label)}<br>${esc(entry.note.area)}${files.length ? ' · ' + files.length + ' 个附件' : ''}</p>
         <small>请保留收件编号</small><code>${esc(id)}</code></div>
         <div class="actions"><button type="button" class="blue">完成</button></div>`
       form.querySelector('button').onclick = () => dialog.close()
     } catch (error) {
+      if (controller.signal.aborted) return
+      if (send) form.querySelector('#export-materials').hidden = false
       message(error.message, true)
     } finally {
       lock(false)

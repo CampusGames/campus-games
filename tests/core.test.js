@@ -35,6 +35,38 @@ test('orbit rotations and zoom preserve a common pivot', () => {
   c.pan(4, 0)
   assert.ok(Math.abs(focus(c.pose).x - point.x) > 1)
 })
+test('orbit lift translates the camera and pivot together without turning or zooming', () => {
+  const c = navigate(map, flat)
+  const start = { ...c.pose }
+  const pivot = focus(start)
+  c.move(0, 0, 1, false, 0.5)
+  const rise = c.pose.y - start.y
+  assert.ok(rise > 0)
+  assert.deepEqual(c.pose, { ...start, y: c.pose.y })
+  assert.ok(Math.abs(focus(c.pose).y - pivot.y - rise) < 1e-6)
+  c.move(0, 0, -1, false, 0.5)
+  assert.ok(Math.abs(c.pose.y - start.y) < 1e-6)
+  c.move(1, 0, 1, true, 0.5)
+  assert.ok(c.pose.y > start.y + rise)
+  assert.notEqual(c.pose.z, start.z)
+  const raised = focus(c.pose).y
+  c.turn(0.3, 0)
+  c.zoom(0.8)
+  assert.ok(Math.abs(focus(c.pose).y - raised) < 1e-6)
+})
+test('orbit descent stops above terrain and a pan keeps the lowered height', () => {
+  const c = navigate(map, { ...flat, height: () => 3 })
+  c.move(0, 0, -1, true, 10)
+  assert.equal(c.pose.y, 3.65)
+  c.pan(1, 0)
+  assert.ok(Math.abs(c.pose.y - 3.65) < 1e-6)
+  c.move(0, 0, 1, true, 100)
+  const top = c.pose.y
+  c.move(0, 0, 1, true, 1)
+  assert.equal(c.pose.y, top)
+  c.move(0, 0, -1, false, 0.1)
+  assert.ok(c.pose.y < top)
+})
 test('walking respects slope, wall and boundary, flight allows inspection beyond a wall', () => {
   const c = navigate(map, { ...flat, walk: (x, z) => (z < 10 ? null : 0.1 * (24 - z)) })
   const place = { walk: [7, 24, 0] }

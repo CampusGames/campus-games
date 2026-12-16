@@ -349,7 +349,6 @@ kbd {
   color: #6e7f92;
 }
 #list,
-.scroll,
 dialog {
   overflow: auto;
   overscroll-behavior: contain;
@@ -406,6 +405,28 @@ dialog {
 #labels {
   pointer-events: none;
 }
+.review-pin {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  transform: translate(-50%, calc(-100% - 8px));
+  padding: 7px 10px;
+  background: #b94717;
+  box-shadow: var(--shadow);
+  color: white;
+  font-weight: 600;
+  white-space: nowrap;
+  border-radius: 9px;
+}
+.review-pin::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: calc(50% - 8px);
+  border: 8px solid transparent;
+  border-top-color: #b94717;
+}
 .label {
   position: absolute;
   left: 0;
@@ -460,9 +481,6 @@ dialog {
 .label.active .icon {
   color: inherit;
 }
-.label.issue {
-  --accent: #ea7623;
-}
 #movement {
   position: absolute;
   bottom: 34px;
@@ -511,7 +529,6 @@ nav button {
   width: 1px;
   height: 11px;
   background: #ffffff50;
-  margin: 0 2px;
 }
 #message {
   position: absolute;
@@ -550,13 +567,6 @@ nav button {
   margin-top: 2px;
   font-size: 12px;
 }
-#local-tools {
-  min-height: 32px;
-  padding-inline: 8px;
-  color: #476183;
-  background: #f0f4fa;
-  font-size: 12px;
-}
 #cancel-placement {
   width: 32px;
   height: 32px;
@@ -580,8 +590,7 @@ nav button {
   display: grid;
   gap: 12px;
 }
-#rail button,
-#lift button {
+#rail button {
   width: 43px;
   height: 43px;
   border-radius: 50%;
@@ -954,8 +963,7 @@ pre {
 }
 textarea,
 select,
-input[type='text'],
-input[type='number'] {
+input[type='text'] {
   border: 1px solid #d9e0eb;
   border-radius: 8px;
   padding: 9px;
@@ -968,43 +976,13 @@ textarea {
   user-select: text;
   line-height: 1.6;
 }
-.record {
-  padding: 12px 0;
-  border-bottom: 1px solid var(--line);
-}
-.record p {
-  color: var(--ink);
-  margin: 7px 0;
-  overflow-wrap: anywhere;
-}
-.record .line {
-  min-height: 28px;
-}
-.record button {
-  padding: 4px;
-  color: #59708e;
-}
-.record .icon {
-  width: 16px;
-  height: 16px;
-}
-.record small {
-  background: #fff0e3;
-  color: #b95006;
-  padding: 3px 8px;
-  border-radius: 5px;
-}
-.empty {
-  padding: 24px 4px;
-  text-align: center;
-}
-#joystick,
 #lift {
-  position: absolute;
-  bottom: 136px;
   touch-action: none;
 }
 #joystick {
+  position: absolute;
+  bottom: 136px;
+  touch-action: none;
   left: 28px;
   width: 104px;
   height: 104px;
@@ -1020,11 +998,6 @@ textarea {
   height: 41px;
   background: white;
   box-shadow: var(--shadow);
-}
-#lift {
-  left: 147px;
-  display: grid;
-  gap: 10px;
 }
 @media (max-height: 730px) {
   :root {
@@ -1046,6 +1019,10 @@ textarea {
   }
   #landmarks {
     width: 227px;
+    max-height: calc(100% - 164px);
+  }
+  #hint {
+    gap: 6px;
   }
   nav button {
     padding-inline: 13px;
@@ -1185,21 +1162,16 @@ textarea {
     font-size: 10px;
     justify-content: space-between;
   }
-  #joystick,
-  #lift {
-    bottom: 105px;
-  }
-  #lift {
-    left: 125px;
-  }
-  #lift button {
-    width: 36px;
-    height: 36px;
-  }
   #joystick {
+    bottom: 105px;
     width: 90px;
     height: 90px;
     left: 19px;
+  }
+}
+@media (max-height: 640px) {
+  #rail button {
+    height: 36px;
   }
 }
 @media (max-height: 560px) {
@@ -1213,8 +1185,7 @@ textarea {
   #rail button {
     height: 31px;
   }
-  #joystick,
-  #lift {
+  #joystick {
     bottom: 36px;
   }
   #list {
@@ -1227,13 +1198,21 @@ textarea {
     height: 29px;
   }
 }
+@media (max-height: 360px) {
+  #rail {
+    bottom: 30px;
+    gap: 3px;
+  }
+  #rail button {
+    height: 28px;
+  }
+}
 @media (max-width: 370px) {
   nav button {
     padding: 0 7px;
   }
 }
 
-#editor,
 #view-options summary {
   display: flex;
   gap: 9px;
@@ -1249,23 +1228,18 @@ textarea {
 #view-options summary::-webkit-details-marker {
   display: none;
 }
-#view-options summary .icon,
-#editor .icon {
+#view-options summary .icon {
   width: 17px;
   color: var(--muted);
 }
-#editor .right,
 #view-options .down {
   margin-left: auto;
 }
 #view-options summary:hover {
   color: var(--blue);
 }
-#popup > :not(.scroll) {
+#popup > * {
   flex-shrink: 0;
-}
-#records {
-  min-height: 100px;
 }
 #popup:not(:has([data-key='collision']:checked)) .collision-tip {
   display: none;
@@ -1299,30 +1273,10 @@ textarea {
   background: var(--card);
   box-shadow: var(--shadow);
 }
-#popup .actions select {
-  min-width: 0;
-  font-size: 13px;
-}
-.fields {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-  color: var(--muted);
-}
-.fields input {
-  margin-top: 5px;
-  color: var(--ink);
-}
 dialog #message {
   top: 45%;
   white-space: normal;
   width: 90%;
-}
-input[type='color'] {
-  max-width: 44px;
-  border: 0;
-  background: none;
-  cursor: pointer;
 }
 nav button {
   transition: transform 0.16s;

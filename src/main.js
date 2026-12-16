@@ -1,14 +1,15 @@
-import { draft, editor } from './ui/editor.js'
+import { materials } from './ui/materials.js'
 import './ui/ui.css'
 import { maps } from './registry.js'
 import { games } from './games.js'
 import { gameHash, readRoute, incompatible } from './core/games.js'
-import { modes, focus, orbitPose } from './core/camera.js'
+import { readReviewView } from './core/review.js'
+import { clampFov, focus, orbitPose } from './core/camera.js'
 import { loading } from './ui/loading.js'
 import { lobby } from './ui/lobby.js'
 import { bindInput } from './ui/input.js'
 import { minimap } from './ui/map.js'
-import { review, download, downloadJSON } from './ui/review.js'
+import { download, downloadJSON } from './ui/download.js'
 import { $, icon, esc, fillIcons } from './ui/icons.js'
 
 const loadViewer = () => import('./view/runtime.js')
@@ -18,26 +19,19 @@ const touch = matchMedia('(pointer:coarse)')
 let view,
   dirty = true,
   active = null,
+  reviewPin,
   labels = [],
   mini,
-  records,
   toastTimer
 const app = {
-  get active() {
-    return active
-  },
   ready: false,
   placing: false,
-  popup: '',
+  popup: false,
   invalidate() {
     dirty = true
   },
   dialog,
-  panel,
-  openEditor,
   closePopup,
-  buildLabels,
-  setModeUI,
   toast(text) {
     const el = $('#message')
     const parent = $('#dialog').open ? $('#dialog') : $('#viewport')
@@ -67,7 +61,7 @@ const app = {
       return
     }
     place(false)
-    records.edit(point)
+    materials(app, point)
   },
   shortcuts: {
     KeyF: () => $('#door').click(),
@@ -93,18 +87,15 @@ function dialog(title, html) {
 }
 function closePopup() {
   $('#popup').hidden = true
-  if (app.popup) panelTrigger(app.popup).setAttribute('aria-expanded', 'false')
-  app.popup = ''
+  $('#layers').setAttribute('aria-expanded', 'false')
+  app.popup = false
   app.invalidate()
 }
-function panelTrigger(name) {
-  return $(name === 'layers' ? '#layers' : '#contribute')
-}
-function panel(name, title, contents) {
+function layerPanel(title, contents) {
   place(false)
   closePopup()
   if (compact.matches) fold(true)
-  app.popup = name
+  app.popup = true
   const el = $('#popup')
   el.innerHTML =
     '<div class="aside-head"><strong>' +
@@ -116,7 +107,7 @@ function panel(name, title, contents) {
   el.querySelector('button').onclick = closePopup
   el.hidden = false
   el.scrollTop = 0
-  panelTrigger(name).setAttribute('aria-expanded', 'true')
+  $('#layers').setAttribute('aria-expanded', 'true')
   return el
 }
 function fold(collapsed) {
@@ -143,11 +134,12 @@ function pickMap(x, z) {
   expandMini(false)
   const point = [x, view.terrain.height(x, z), z].map((v) => +v.toFixed(3))
   const pose = orbitPose({ target: point, orbit: [0, 0.8, Math.min(70, view.map.bounds.size / 3)] })
-  records.edit(point, { pose, fov: 52, source: 'minimap' })
+  materials(app, point, pose)
   return true
 }
 function home() {
   if (!app.ready) return
+  clearReviewPin()
   place(false)
   view.reset()
   history.replaceState(null, '', '#' + view.map.id)
@@ -160,7 +152,8 @@ function home() {
 }
 function go(item) {
   if (!app.ready) return
-  const enter = view.terrain.walkIn?.(item)
+  const fov = view.terrain.placeFov?.(item, view.camera.aspect)
+  const enter = Number.isFinite(fov) || view.terrain.walkIn?.(item)
   const leaving = !enter && view.terrain.indoors?.(view.control.pose)
   const ok = view.control.jump(item, enter ? 'walk' : view.control.pose.mode, view.getScale())
   if (!ok) {
@@ -168,10 +161,11 @@ function go(item) {
     return
   }
   if (enter || leaving) {
-    view.camera.fov = enter ? 66 : 52
+    view.camera.fov = Number.isFinite(fov) ? clampFov(fov) : enter ? 66 : 52
     view.camera.updateProjectionMatrix()
     setModeUI()
   }
+  clearReviewPin()
   active = item.id ? item : null
   expandMini(false)
   mini.recenter()
@@ -239,31 +233,52 @@ function setModeUI() {
     if (!selected && document.activeElement === btn) btn.blur()
   })
   const hints = {
-    orbit: icon('mouse') + '左键旋转<b></b>右键平移<b></b>滚轮缩放',
+    orbit:
+      icon('mouse') + '左键旋转<b></b>右键平移<b></b>滚轮缩放<b></b>Q 下降 · E 上升<b></b>Shift 加速',
     walk: icon('walk') + 'WASD 移动<b></b>拖动环视<b></b>Shift 加速<b></b>空格跳跃',
     fly: icon('fly') + 'WASD 飞行<b></b>Q 下降 · E 上升<b></b>Shift 加速',
   }
   $('#hint').innerHTML = hints[name]
   $('#joystick').hidden = !touch.matches || name === 'orbit'
-  $('#lift').hidden = !touch.matches || name !== 'fly'
+  $('#lift').hidden = name === 'walk'
   app.invalidate()
 }
+function clearReviewPin() {
+  reviewPin?.el.remove()
+  reviewPin = null
+}
+function reviewLocation(place) {
+  const { control, camera, map } = view
+  let location
+  try {
+    location = readReviewView(map, place)
+  } catch {
+    app.toast('无法还原选点，请核对校园和地图版本')
+    return
+  }
+  control.restorePose(location.pose)
+  camera.fov = location.fov
+  camera.updateProjectionMatrix()
+  const el = document.createElement('span')
+  el.className = 'review-pin'
+  el.innerHTML = icon('pin') + '建议位置'
+  $('#labels').append(el)
+  reviewPin = { el, point: location.point }
+  fold(true)
+  setModeUI()
+}
 function buildLabels() {
+  clearReviewPin()
   const container = $('#labels')
   container.replaceChildren()
-  labels = []
-  function add(position, title, fn, issue, poi) {
+  labels = view.map.places.map((poi) => {
     const btn = document.createElement('button')
-    btn.className = issue ? 'label issue' : 'label'
-    btn.innerHTML = icon(issue ? 'notes' : 'pin') + esc(title)
-    btn.onclick = fn
+    btn.className = 'label'
+    btn.innerHTML = icon('pin') + esc(poi.name)
+    btn.onclick = () => go(poi)
     container.append(btn)
-    labels.push({ btn, position, issue, poi })
-  }
-  records.notes.forEach((item, i) =>
-    add(item.point, '#' + (i + 1) + ' ' + item.category, () => records.edit(item.point, item), true),
-  )
-  for (const p of view.map.places) add(p.target, p.name, () => go(p), false, p)
+    return { btn, poi }
+  })
 }
 function overlay() {
   const { options, control, camera } = view,
@@ -283,30 +298,36 @@ function overlay() {
     ])
   }
   const indoors = view.terrain.indoors?.(p)
-  for (const { btn, position, issue, poi } of labels) {
-    if (!issue && (indoors || view.terrain.hidePin?.(poi, p))) {
+  if (reviewPin) {
+    const loc = view.project(reviewPin.point)
+    const { el } = reviewPin
+    el.hidden = !loc
+    if (loc) {
+      el.style.left = loc[0] + 'px'
+      el.style.top = loc[1] + 'px'
+      used.push([loc[0] - 50, loc[1] - 46, 100, 50])
+    }
+  }
+  for (const { btn, poi } of labels) {
+    const position = poi.target
+    const distance = Math.hypot(position[0] - p.x, position[2] - p.z)
+    if (
+      !options.labels ||
+      indoors ||
+      view.terrain.hidePin?.(poi, p, active) ||
+      (p.mode === 'orbit' && distance > p.radius * 1.58) ||
+      (p.mode === 'walk' && distance > 95)
+    ) {
       btn.hidden = true
       continue
     }
     const loc = view.project(position)
-    if (
-      !issue &&
-      p.mode === 'orbit' &&
-      Math.hypot(position[0] - p.x, position[2] - p.z) > p.radius * 1.58
-    ) {
-      btn.hidden = true
-      continue
-    }
-    if (
-      !loc ||
-      !(issue ? options.notes : options.labels) ||
-      (p.mode === 'walk' && !issue && Math.hypot(position[0] - p.x, position[2] - p.z) > 95)
-    ) {
+    if (!loc) {
       btn.hidden = true
       continue
     }
     const [x, y] = loc,
-      width = issue ? 119 : 99
+      width = 99
     const rect = [x - width / 2, y - 57, width, 62]
     btn.hidden =
       x < width / 2 ||
@@ -370,7 +391,6 @@ function layers() {
   ]
   const toggles = [
     ['labels', 'pin', '地标名称'],
-    ['notes', 'notes', '问题标注'],
     ['trees', 'trees', '植被'],
     ['mini', 'map', '小地图'],
     ['collision', 'grid', '通行检查'],
@@ -381,8 +401,7 @@ function layers() {
     ['saturation', '色彩饱和度', 0, 150],
     ['speed', '旋转速度', 30, 180],
   ]
-  const el = panel(
-    'layers',
+  const el = layerPanel(
     '图层与显示',
     '<div class="actions">' +
       styles
@@ -483,15 +502,15 @@ function help() {
   dialog(
     '操作指南',
     `<p>环绕浏览时，左键拖动旋转，右键或 Shift 拖动平移，滚轮缩放。触屏用单指旋转，双指平移或缩放。</p>
+ <p>环绕或飞行时，按 E 上升、Q 下降，按住 Shift 加速。也可以点右侧的上下箭头微调高度，长按连续升降。</p>
  <p>点地图上的地标名称，或在「校园地标」列表中选一处，即可跳转。切换到「步行漫游」可在附近走动。</p>
- <p>步行或飞行时拖动画面环顾，WASD 移动，按住 Shift 加速。步行时按空格跳跃，落地后可再次起跳。飞行时 Q 下降，E 上升。触屏可用左下摇杆。</p>
+ <p>步行或飞行时拖动画面环顾，WASD 移动，按住 Shift 加速。步行时按空格跳跃，落地后可再次起跳。触屏可用左下摇杆。</p>
  <p>拖动小地图查看周边，点按可跳转。用加减按钮、滚轮或双指缩放。点右上角的定位按钮恢复跟随。拖左上角的手柄移动窗口，点击手柄归位。</p>
  <div class="line">环绕 / 步行 / 飞行 <kbd>1 / 2 / 3</kbd></div>
  <div class="line">初始视角 / 小地图 <kbd>H / M</kbd></div><div class="line">搜索地标 / 交互门 <kbd>斜杠 / F</kbd></div>
  <div class="line">查看 / 修改 / 取消 <kbd>L / N / Esc</kbd></div>
  <p>在「查看」中切换图层和调整画面。点击右上角的相机图标可保存三维场景截图。</p>
- <p>点击「修改」，在场景或小地图上选点。写清位置和改法，附照片、视频或 PDF 交给管理员审核。离线时可导出 ZIP。</p>
- <p>只想记下问题时，填写说明后点「仅保存标注」。从「修改 → 本机工具」管理标注、导入视点或微调地图。</p>
+ <p>点击「修改」，在场景或小地图上选点，写下改进建议。可以附照片、视频或 PDF 图纸。管理员审核采纳后，统一发布更新。</p>
  <div class="actions"><button id="saveview">${icon('download')}导出视点</button></div>
  <hr><strong>${esc(map.name)}</strong>
  <p>非官方近似模型，建筑、道路、层高和通行数据存在估算，仅用于三维浏览。请勿用于导航或测量。</p>
@@ -528,7 +547,7 @@ function photo() {
   out.toBlob((blob) => download(map.id + '-' + Date.now() + '.png', blob))
 }
 let match
-const showLobby = lobby(maps, (map, mode) => open(map, null, mode), dialog, toggleFullscreen)
+const showLobby = lobby(maps, open, dialog, toggleFullscreen)
 function showScreen(screen) {
   document.body.dataset.screen = screen
   document.body.toggleAttribute('data-playing', screen !== 'lobby' && screen !== 'explore')
@@ -555,12 +574,11 @@ function returnHome() {
   history.replaceState(null, '', url)
   showLobby(previous, lastMode)
 }
-async function open(source, pose = null, screen = 'explore') {
+async function open(map, screen = 'explore') {
   const game = games.find((item) => item.id === screen)
   showScreen(screen)
   match?.dispose()
   match = null
-  const map = { ...source, ...draft(source) }
   app.ready = false
   place(false)
   closePopup()
@@ -588,7 +606,7 @@ async function open(source, pose = null, screen = 'explore') {
       const session = await start({
         view,
         home: returnHome,
-        restart: () => open(source, null, screen),
+        restart: () => open(map, screen),
         settings: game.settings ?? {},
       })
       if (typeof session?.frame !== 'function' || typeof session?.dispose !== 'function') {
@@ -601,17 +619,8 @@ async function open(source, pose = null, screen = 'explore') {
       loader.finish()
       return
     }
-    if (pose) {
-      view.control.restorePose(pose)
-      if (pose.mode === 'walk') {
-        const safe = view.control.nearest(pose.x, pose.z, pose.y - 1.68)
-        if (safe) Object.assign(view.control.pose, safe)
-        else view.reset()
-      }
-    }
     active = null
-    records = review(app)
-    records.refresh()
+    buildLabels()
     $('#search input').value = ''
     list()
     fold(compact.matches)
@@ -631,10 +640,6 @@ async function open(source, pose = null, screen = 'explore') {
     console.error(err)
     loader.fail(err)
   }
-}
-function openEditor() {
-  const source = maps.find((m) => m.id === view.map.id)
-  editor(app, source, (pose) => open(source, pose))
 }
 $('#door').onclick = () => {
   const pose = view.control.pose
@@ -686,12 +691,8 @@ $('#photo').onclick = photo
 $('#full').hidden = !document.fullscreenEnabled
 $('#full').onclick = toggleFullscreen
 $('#help').onclick = $('#source').onclick = help
-$('#layers').onclick = () => (app.popup === 'layers' ? closePopup() : layers())
-$('#contribute').onclick = () => {
-  if (app.popup === 'notes' || app.popup === 'editor') closePopup()
-  else place(!app.placing)
-}
-$('#local-tools').onclick = () => records.show()
+$('#layers').onclick = () => (app.popup ? closePopup() : layers())
+$('#contribute').onclick = () => place(!app.placing)
 $('#cancel-placement').onclick = () => place(false)
 $('#close').onclick = () => $('#dialog').close()
 function onBackdrop(e) {
@@ -726,6 +727,7 @@ $('#north').onclick = () => {
   app.invalidate()
 }
 $('#fit').onclick = () => {
+  clearReviewPin()
   const { bounds: b } = view.map
   active = null
   closePopup()
@@ -761,7 +763,15 @@ document.addEventListener('fullscreenchange', updateFullscreen)
 document.querySelectorAll('[data-mode]').forEach((b) => (b.onclick = () => mode(b.dataset.mode)))
 window.onresize = () => {
   if (app.ready || match) {
+    const previous = active && app.ready && view.terrain.placeFov?.(active, view.camera.aspect)
     view.resize()
+    if (Number.isFinite(previous) && view.control.pose.mode === 'walk') {
+      const next = view.terrain.placeFov(active, view.camera.aspect)
+      if (Number.isFinite(next)) {
+        view.camera.fov = clampFov(view.camera.fov + next - previous)
+        view.camera.updateProjectionMatrix()
+      }
+    }
     app.invalidate()
   }
 }
@@ -783,7 +793,7 @@ function frame(ms) {
       view.draw(ms / 1000)
       overlay()
       dirty = false
-    }
+    } else if (view.needsFrame(ms / 1000)) view.draw(ms / 1000)
   }
   requestAnimationFrame(frame)
 }
@@ -791,11 +801,10 @@ requestAnimationFrame(frame)
 const route = readRoute(location.hash)
 const initialMap = maps.find((m) => m.id === route.map)
 if (initialMap && games.some((g) => g.id === route.mode)) {
-  open(initialMap, null, route.mode).then(() => {
+  open(initialMap, route.mode).then(() => {
     if (route.mode !== 'explore' || !route.place || !app.ready) return
-    const place =
-      view.map.places.find((p) => p.id === route.place) ||
-      initialMap.places.find((p) => p.id === route.place)
+    if (route.place.startsWith('@')) return reviewLocation(route.place)
+    const place = view.map.places.find((p) => p.id === route.place)
     if (place) go(place)
   })
 } else returnHome()

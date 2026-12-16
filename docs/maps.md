@@ -1,6 +1,6 @@
 # Campus Games 地图包 v1
 
-[JSON Schema](map.schema.json) 是配置格式的来源。仓库检查、导入配置和网页微调共用这一版本。坐标为地图本地米制坐标，右手系，X 向东，Y 向上，Z 向南。角度是弧度，编辑面板的旋转角以度显示。
+[JSON Schema](map.schema.json) 是配置格式的来源。仓库在发布前按此格式校验地图配置。坐标为地图本地米制坐标，右手系，X 向东，Y 向上，Z 向南。角度使用弧度。
 
 ## 新建地图
 
@@ -81,7 +81,7 @@ npm run check:maps
 - 地标可另设 `walkPitch`，指定步行抵达时的仰角（弧度，正值抬头，范围为 -1.535 到 1.535）。省略时视线水平。
 - `objects` 是叠加在底图上的附加物体。底面中心为 base，dimensions 是宽、高、深。angle 绕 Y 轴。box 有实体和碰撞，barrier 仅阻挡通行，door 打开时同步隐藏和移除碰撞。它们各自有独立的 ID，不能与地标重复。
 - `display` 为可选校正值，默认三项均为 100。不要用替换整个查看器的方式改变某个学校的显示。
-- 标注与地图的版本独立。标注文件包含 map、variant、notes 和 version。standard 和 local 标记数据来源，确保旧标注仍能在对应模型中读取。
+- 建议包中的 `review.json` 记录单次选点和视角。管理员复查时需匹配场景版本（`standard` 或 `local`）。玩家的浏览器草稿不会覆盖发布的地图。
 
 ## 本机补充地标
 
@@ -120,6 +120,10 @@ export function createScene(map) {
 | walk(x, z, previous) | 返回可站立的脚底 Y，受阻时返回 null。previous 可选，供跨层步道判断 |
 | update(time, camera) | 可选，每次绘制前执行，时间以秒计，可更新细节层次和阴影 |
 | far | 可选，透视相机的远裁剪距离 |
+| nativeLighting | 可选，设为 true 保留地图提供的天空、光源与雾，使反射贴图和实际光照一致 |
+| createRenderPass(renderer) | 可选，每次进入场景时创建材质模式的绘制对象。提供 draw(scene, camera) 和 dispose()，可用 pending 请求停下后再绘制一帧。绘制结束时须恢复原渲染目标 |
+| animated | 可选，当前视野内有动态物体时返回 true。漫游静止时至多每秒额外绘制 24 帧 |
+| placeFov(place, aspect) | 可选，为特定地标返回步行视角的垂直视场角（度）。返回 undefined 时沿用原有跳转规则 |
 | attribution | 可选，提供 label、sources、dataURL 供查看器显示署名与下载数据 |
 
 给网格设置 `userData.layer` 为 structure、ground、trees 或 other。白模和线框面向建筑和地面，植被独立切换。复用 `src/view/standard.js` 的天空、日光、远雾和材质辅助函数。标准材质角色含 stone、facade、tiles、terrain。保留真实建筑风格，统一尺度、亮度基准和观察条件。

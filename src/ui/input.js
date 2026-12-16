@@ -87,12 +87,26 @@ export function bindInput(app) {
     stickX = stickZ = 0
     stick.firstElementChild.style.transform = ''
   }
-  for (const btn of document.querySelectorAll('[data-dir]')) {
-    btn.onpointerdown = (e) => {
-      btn.setPointerCapture(e.pointerId)
-      lift = Number(btn.dataset.dir)
+  for (const btn of document.querySelectorAll('#lift [data-dir]')) {
+    const direction = Number(btn.dataset.dir)
+    function nudge() {
+      if (!app.ready) return
+      app.view.control.move(0, 0, direction, false, 0.08)
+      app.invalidate()
     }
-    btn.onlostpointercapture = () => (lift = 0)
+    btn.onpointerdown = (e) => {
+      if (e.button !== 0 || !app.ready) return
+      btn.setPointerCapture(e.pointerId)
+      // Even a tap that starts and ends between frames should move the camera.
+      nudge()
+      lift = direction
+    }
+    btn.onclick = (e) => {
+      if (e.detail === 0) nudge()
+    }
+    btn.onlostpointercapture = () => {
+      if (lift === direction) lift = 0
+    }
   }
   const held = (code) => Number(keys.has(code))
   window.addEventListener('blur', () => {
@@ -142,7 +156,7 @@ export function bindInput(app) {
     }
     const f = held('KeyW') - held('KeyS') + stickZ,
       r = held('KeyD') - held('KeyA') + stickX
-    const up = held('KeyE') - held('KeyQ') + lift
+    const up = clamp(held('KeyE') - held('KeyQ') + lift, -1, 1)
     const dx = held('ArrowRight') - held('ArrowLeft'),
       dy = held('ArrowDown') - held('ArrowUp')
     if (!(dx || dy || f || r || up)) return false

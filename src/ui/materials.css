@@ -72,6 +72,56 @@
 #materials textarea {
   min-height: 78px;
 }
+#material-guide {
+  color: #43536b;
+  font-size: 13px;
+  line-height: 1.55;
+}
+#material-guide summary {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 32px;
+  list-style: none;
+  cursor: pointer;
+}
+#material-guide summary::-webkit-details-marker {
+  display: none;
+}
+#material-guide summary:hover,
+#material-guide .icon {
+  color: var(--blue);
+}
+#material-guide .icon {
+  width: 16px;
+  height: 16px;
+}
+#material-guide .down {
+  margin-left: auto;
+}
+#material-guide[open] .down {
+  transform: rotate(180deg);
+}
+#material-guide dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 8px 12px;
+  margin: 6px 0;
+  padding: 12px;
+  border-radius: 9px;
+  background: #f1f6fd;
+}
+#material-guide dt {
+  font-weight: 600;
+  color: var(--ink);
+}
+#material-guide dd {
+  margin: 0;
+}
+#material-guide p {
+  font-size: 12px;
+  line-height: 1.6;
+}
 #choose-files {
   width: 100%;
   padding: 14px 6px;
@@ -168,10 +218,6 @@
   overflow-wrap: anywhere;
   margin: 8px 0;
   user-select: all;
-}
-#materials .note-state {
-  display: flex;
-  justify-content: space-between;
 }
 @media (max-width: 480px) {
   #dialog:has(#materials) {

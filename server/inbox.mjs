@@ -4,6 +4,7 @@ import { randomUUID, timingSafeEqual } from 'node:crypto'
 import { homedir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { pipeline } from 'node:stream/promises'
+import { reviewHash } from '../src/core/review.js'
 import { maxBytes, submissionZip } from '../src/core/submission.js'
 import { sources } from '../scripts/sources.mjs'
 import { Invalid, receive } from './receive.mjs'
@@ -25,11 +26,18 @@ const onDevice = (req) =>
   /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(req.headers.host) &&
   ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress)
 
-export function createInbox({ token, origin, root = join(homedir(), '.campus-games/inbox') }) {
+export function createInbox({
+  token,
+  origin,
+  gameURL = origin,
+  root = join(homedir(), '.campus-games/inbox'),
+}) {
   if (!/^[\x21-\x7e]{24,128}$/.test(token || ''))
     throw Error('管理员密钥须为 24 至 128 位可见 ASCII 字符')
   if (origin && (new URL(origin).origin !== origin || !/^https?:/.test(origin)))
     throw Error('请填写游戏站点的源，包含协议和域名，不带路径或末尾斜杠')
+  if (gameURL && new URL(gameURL).origin !== origin) throw Error('地图地址需与游戏站点同源')
+  const game = gameURL ? new URL(gameURL).href.split('#')[0] : '/'
   root = resolve(root)
   if (root === process.cwd() || root.startsWith(process.cwd() + '/'))
     throw Error('收件目录必须位于项目之外')
@@ -100,7 +108,9 @@ export function createInbox({ token, origin, root = join(homedir(), '.campus-gam
       await mkdir(root, { recursive: true, mode: 0o700 })
       const entries = []
       for (const id of await readdir(root)) {
-        if (/^[a-f0-9-]{36}$/.test(id)) entries.push(await load(id))
+        if (!/^[a-f0-9-]{36}$/.test(id)) continue
+        const entry = await load(id)
+        entries.push({ ...entry, viewUrl: game + reviewHash(entry) })
       }
       return json(
         res,

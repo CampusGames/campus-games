@@ -1,6 +1,7 @@
 import { clamp } from './grid.js'
 
 export const eye = 1.68
+export const clampFov = (value) => clamp(value, 24, 121)
 // A 0.54 m jump lasts 0.6 s on level ground.
 const gravity = 12
 const jumpSpeed = 3.6
@@ -30,6 +31,7 @@ export function focus(p) {
 export function navigate(map, terrain) {
   const { size, x: cx, z: cz } = map.bounds,
     half = size / 2 - 1
+  const maxHeight = Math.max(240, size * 0.6)
   const limitX = (x) => clamp(x, cx - half, cx + half)
   const limitZ = (z) => clamp(z, cz - half, cz + half)
   const walk = (x, z, y) => (x === limitX(x) && z === limitZ(z) ? terrain.walk(x, z, y) : null)
@@ -113,6 +115,7 @@ export function navigate(map, terrain) {
     pose.mode = mode
     return true
   }
+  const cameraFloor = () => terrain.height(pose.x, pose.z) + 0.65
   function orbit(target, yaw, pitch, radius) {
     const x = limitX(target.x),
       z = limitZ(target.z)
@@ -123,7 +126,7 @@ export function navigate(map, terrain) {
         orbit: [-yaw, -clamp(pitch, -1.562, -0.045), clamp(radius, 2, size * 1.55)],
       }),
     )
-    pose.y = Math.max(pose.y, terrain.height(pose.x, pose.z) + 0.65)
+    pose.y = Math.max(pose.y, cameraFloor())
   }
   function turn(dx, dy) {
     if (pose.mode === 'orbit') orbit(focus(pose), pose.yaw - dx, pose.pitch + dy, pose.radius)
@@ -136,9 +139,11 @@ export function navigate(map, terrain) {
     if (pose.mode !== 'orbit') return
     const q = focus(pose),
       a = pose.yaw
+    // Lowering the camera can put its pivot below ground. Don't snap back on the next pan.
+    const offset = Math.min(0, q.y - terrain.height(q.x, q.z))
     q.x += dx * Math.cos(a) + dy * Math.sin(a)
     q.z += dx * Math.sin(a) - dy * Math.cos(a)
-    q.y = Math.max(terrain.height(limitX(q.x), limitZ(q.z)), q.y)
+    q.y = Math.max(terrain.height(limitX(q.x), limitZ(q.z)) + offset, q.y)
     orbit(q, a, pose.pitch, pose.radius)
   }
   function zoom(multiplier) {
@@ -147,7 +152,13 @@ export function navigate(map, terrain) {
   function move(forward, right, up, fast, dt) {
     if (pose.mode === 'orbit') {
       const step = pose.radius * dt * (fast ? 1.5 : 0.58)
-      pan(right * step, forward * step)
+      if (right || forward) pan(right * step, forward * step)
+      if (up) {
+        const speed = clamp(pose.radius * 0.18, 1.5, 36) * (fast ? 3 : 1)
+        // Bound the pivot height, so a high overview can still move up and down.
+        const ceiling = maxHeight - pose.radius * Math.sin(pose.pitch)
+        pose.y = clamp(pose.y + up * speed * dt, cameraFloor(), ceiling)
+      }
       return
     }
     const flight = pose.mode === 'fly'
@@ -160,11 +171,7 @@ export function navigate(map, terrain) {
     if (flight) {
       pose.x = limitX(pose.x + dx)
       pose.z = limitZ(pose.z + dz)
-      pose.y = clamp(
-        pose.y + (up + forward * Math.sin(pose.pitch)) * step,
-        -20,
-        Math.max(240, size * 0.6),
-      )
+      pose.y = clamp(pose.y + (up + forward * Math.sin(pose.pitch)) * step, -20, maxHeight)
       return
     }
     const n = Math.ceil(Math.max(Math.abs(dx), Math.abs(dz)) * 6)

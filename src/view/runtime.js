@@ -23,7 +23,6 @@ export const defaults = {
   style: 'material',
   trees: true,
   labels: true,
-  notes: true,
   collision: false,
   mini: true,
   light: 100,
@@ -116,6 +115,7 @@ export async function runtime(map, host, options, progress = () => {}) {
       o.shadow.bias = Math.abs(o.shadow.bias)
     })
   const camera = new T.PerspectiveCamera(52, 1, 0.09, terrain.far || 1900)
+  const pass = terrain.createRenderPass?.(renderer)
   const objects = mountObjects(terrain, map.objects)
   const control = navigate(map, { ...terrain, walk: objects.walk })
   const collision = collisionLayer(terrain)
@@ -156,13 +156,21 @@ export async function runtime(map, host, options, progress = () => {}) {
     renderer.shadowMap.needsUpdate = true
   }
   apply()
+  let nextFrame = 0
+  function needsFrame(time) {
+    if (time < nextFrame || options.style !== 'material') return false
+    return !!(pass?.pending || terrain.animated)
+  }
   function draw(time) {
+    nextFrame = time + 1 / 24
     const p = control.pose
     camera.position.set(p.x, p.y, p.z)
     camera.rotation.set(p.pitch, -p.yaw, 0, 'YXZ')
     camera.updateMatrixWorld()
     terrain.update(time, camera)
-    scene.fog.density *= options.fog / 100
+    const fog = scene.fog
+    const density = fog?.density
+    if (fog?.isFogExp2) fog.density *= options.fog / 100
     const hidden = []
     if (!options.trees)
       for (const m of layers.trees)
@@ -171,8 +179,13 @@ export async function runtime(map, host, options, progress = () => {}) {
           hidden.push(m)
         }
     collision.update(control, options.collision)
-    renderer.render(scene, camera)
-    for (const m of hidden) m.visible = true
+    try {
+      if (pass && options.style === 'material') pass.draw(scene, camera)
+      else renderer.render(scene, camera)
+    } finally {
+      if (fog?.isFogExp2) fog.density = density
+      for (const m of hidden) m.visible = true
+    }
   }
   const ray = new T.Raycaster(),
     vector = new T.Vector3()
@@ -204,6 +217,7 @@ export async function runtime(map, host, options, progress = () => {}) {
   }
   function dispose() {
     restore()
+    pass?.dispose()
     collision.dispose()
     objects.dispose()
     for (const [light, power] of lights) light.intensity = power
@@ -218,6 +232,7 @@ export async function runtime(map, host, options, progress = () => {}) {
     options,
     renderer,
     draw,
+    needsFrame,
     point,
     project,
     zoom,

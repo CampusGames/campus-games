@@ -89,6 +89,28 @@ try {
   }
   await page.goto(url)
   await page.waitForSelector('#launch')
+  // A player upgrading from the old editor must see the published campus, even with a valid saved draft.
+  const draft = structuredClone(byId.get(campus))
+  draft.name = '旧版地图草稿'
+  draft.places[0].name = '旧版草稿地标'
+  await page.evaluate((map) => {
+    for (const variant of ['standard', 'local']) {
+      localStorage.setItem('ucs.draft.v1.' + map.id + '.' + variant, JSON.stringify(map))
+      const note = {
+        id: 'old',
+        category: '其他',
+        text: '旧版私人标注',
+        point: map.home.target,
+        pose: { mode: 'orbit', x: 0, y: 30, z: 10, yaw: 0, pitch: -1, radius: 30 },
+        fov: 52,
+      }
+      localStorage.setItem(
+        'ucs.review.v1.' + map.id + '.' + variant,
+        JSON.stringify({ version: 1, map: map.id, variant, notes: [note] }),
+      )
+    }
+  }, draft)
+  const saved = await page.evaluate(() => JSON.stringify(localStorage))
   assert.equal(await page.title(), '校园游戏 · Campus Games')
   await page.evaluate(async () => {
     // A standalone copy must also load its tab icon without a sibling assets directory.
@@ -115,6 +137,9 @@ try {
   const modeLabel = page.locator('header .explore-mode')
   assert.ok(await modeLabel.isHidden())
   assert.equal(await page.locator('#launch span').textContent(), '进入校园')
+  await click('#hall-guide')
+  assert.match(await page.innerText('#dialog'), /下降 \/ 上升（环绕、飞行）\s*Q \/ E/)
+  await click('#close')
   await click('[data-school="' + campus + '"]')
   await click('#launch')
   assert.ok(await page.isHidden('#loading-actions'), '正常加载时不应显示切换校园按钮')
@@ -123,6 +148,9 @@ try {
   assert.equal(await modeLabel.innerText(), '校园漫游')
   assert.equal(await page.locator('#school span').textContent(), byId.get(campus).name)
   assert.equal(await page.locator('#list .place').count(), expected(campus))
+  assert.doesNotMatch(await page.textContent('#list'), /旧版草稿地标/)
+  assert.equal(await page.locator('#labels .label').count(), expected(campus))
+  assert.equal(await page.locator('#local-tools, #editor, .label.issue').count(), 0)
   await click('#school')
   assert.deepEqual(
     await page.locator('[data-campus]').evaluateAll((els) => els.map((el) => el.dataset.campus)),
@@ -165,6 +193,30 @@ try {
   await page.keyboard.press('Escape')
   await page.waitForSelector('#expand[aria-expanded=false]')
   console.log('初始地图、地标和小地图拖动缩放检查通过')
+  const height = async () => Number((await page.textContent('#coords')).split(/\s+/)[3])
+  const checkLift = async (direction, action) => {
+    const start = await height()
+    await action()
+    await page.waitForFunction(
+      ([y, sign]) =>
+        (Number(document.querySelector('#coords').textContent.split(/\s+/)[3]) - y) * sign > 0,
+      [start, direction],
+    )
+  }
+  assert.match(await page.textContent('#hint'), /Q 下降 · E 上升/)
+  assert.match(await page.textContent('#hint'), /Shift 加速/)
+  await checkLift(1, () => page.keyboard.down('e'))
+  await page.keyboard.up('e')
+  await checkLift(-1, () => page.keyboard.down('q'))
+  await page.keyboard.up('q')
+  await checkLift(1, () => click('#lift [data-dir="1"]'))
+  await checkLift(-1, () => click('#lift [data-dir="-1"]'))
+  await click('#home')
+  await page.waitForFunction(
+    (pos) => document.querySelector('#coords').textContent === pos,
+    mainPosition,
+  )
+  console.log('环绕视角按键和按钮升降通过')
   const toolbar = page.locator('header .right button')
   const checkToolbar = async () => {
     assert.deepEqual(await toolbar.allInnerTexts(), ['查看', '修改'])
@@ -176,14 +228,6 @@ try {
       await page.evaluate(() => document.fullscreenEnabled),
     )
   }
-  const localTools = async () => {
-    await click('#contribute')
-    await click('#local-tools')
-  }
-  const openEditor = async () => {
-    await localTools()
-    await click('#editor')
-  }
   await checkToolbar()
   const screenshot = await save('#photo', 'scene.png')
   assert.equal(readFileSync(screenshot).subarray(1, 4).toString(), 'PNG')
@@ -191,6 +235,7 @@ try {
   assert.ok(await page.isVisible('#saveview'))
   await click('#close')
   await page.keyboard.press('l')
+  assert.equal(await page.locator('[data-key="notes"]').count(), 0)
   await click('[data-style="clay"]')
   await click('[data-key="collision"]')
   await shot('clay')
@@ -208,72 +253,66 @@ try {
   await page.keyboard.press('n')
   await page.mouse.click(645, 421)
   assert.ok(await page.isHidden('.consent'))
-  await page.fill('#description', '台阶 · 校正 <strong>示例</strong>')
-  await click('#save')
-  assert.equal(await page.locator('.record strong').count(), 0)
-  const notes = await save('#export', 'review.json')
-  const obj = JSON.parse(readFileSync(notes, 'utf8'))
-  assert.equal(obj.map, campus)
-  assert.equal(obj.notes.length, 1)
-  await page.setInputFiles('#file', notes)
-  await click('[data-go]')
-  // Exercise the static and standalone workflow without contacting an inbox.
+  assert.equal(await page.locator('#save').count(), 0)
+  const guide = page.locator('#material-guide')
+  assert.match(await page.textContent('#material-tip'), /照片.*短视频.*平面图/)
+  assert.ok(await guide.locator('dl').isHidden())
+  await click('#material-guide summary')
+  assert.match(await guide.innerText(), /设计图/)
+  await click('#material-guide summary')
+  await page.selectOption('#material-category', '碰撞通行')
+  assert.match(await page.textContent('#material-tip'), /卡住/)
+  assert.equal(await page.locator('#attachment-list button').count(), 0)
+  await page.fill('#area', '')
+  await page.fill('#description', '台阶需要加宽')
+  async function suggestionPack(name) {
+    if (await page.isVisible('#send-materials')) {
+      // Simulate a missing receipt on configured sites. Never send test material to a real inbox.
+      await page.route(
+        /^https:/,
+        (route) =>
+          route.fulfill({
+            headers: { 'access-control-allow-origin': '*' },
+            json: { error: '测试收件服务未返回编号' },
+          }),
+        { times: 1 },
+      )
+      await click('#send-materials')
+      await page.waitForSelector('#transfer.error')
+    }
+    return readFileSync(await save('#export-materials', name))
+  }
+  const textPack = await suggestionPack('suggestion.zip')
+  assert.ok(textPack.includes(Buffer.from('台阶需要加宽')))
+  assert.ok(!textPack.includes(Buffer.from('旧版私人标注')))
+  await click('#close')
   await click('#contribute')
   await click('#mini canvas')
   assert.match(await page.locator('.pin-summary').innerText(), /小地图/)
   if (offline) assert.equal(await page.locator('#send-materials').count(), 0)
   await page.fill('#area', '一层大厅')
   await page.fill('#description', '按照片调整台阶')
-  await page.setInputFiles('#attachments', notes)
+  await page.setInputFiles('#attachments', 'package.json')
   assert.match(await page.locator('#transfer').innerText(), /照片/)
   const attachment = workSource('map', 'zgca') + '/gate.webp'
   await page.setInputFiles('#attachments', [attachment, attachment])
   await click('#attachment-list button')
+  await page.selectOption('#material-category', '材质贴图')
+  assert.match(await page.textContent('#material-tip'), /自然光/)
   assert.equal(await page.locator('#attachment-list button').count(), 1)
-  assert.ok(await page.isHidden('#save'))
+  assert.ok(await page.isVisible('.consent'))
   await page.check('#consent')
-  const pack = readFileSync(await save('#export-materials', 'submission.zip'))
+  const pack = await suggestionPack('submission.zip')
   assert.ok(pack.includes(readFileSync(attachment)))
   assert.ok(pack.includes(Buffer.from('一层大厅')))
-  assert.ok(!pack.includes(Buffer.from(obj.notes[0].id)))
+  assert.ok(!pack.includes(Buffer.from('旧版私人标注')))
   await click('#close')
-  await localTools()
-  await click('[data-edit]')
-  assert.ok(await page.isVisible('#done'))
-  assert.equal(await page.inputValue('#description'), obj.notes[0].text)
-  assert.equal(await page.locator('#attachment-list button').count(), 0)
-  await click('#close')
-  console.log('地图选点、单条标注和离线资料包检查通过')
-  await openEditor()
-  await click('#newPlace')
-  await page.fill('#place-name', '测试视角')
-  await click('#commit')
-  await ready()
-  await page.fill('#search input', '测试视角')
-  assert.equal(await page.locator('#list .place').count(), 1)
-  await openEditor()
-  await click('#newBox')
-  await page.selectOption('#kind', 'door')
-  await click('#commit')
-  await ready()
-  await openEditor()
-  const config = await save('#savemap', 'map.json')
-  assert.equal(JSON.parse(readFileSync(config, 'utf8')).objects[0].type, 'door')
-  page.on('dialog', (d) => d.accept())
-  await click('#clear')
-  await ready()
-  await openEditor()
-  await page.setInputFiles('#infile', config)
-  await page.waitForSelector('#popup[hidden]', { state: 'attached', timeout: 8000 })
-  await ready()
-  await openEditor()
-  await page.waitForSelector('#objectEdit')
-  await click('#clear')
-  await ready()
-  console.log('图层、标注与配置往返通过')
+  assert.equal(await page.evaluate(() => JSON.stringify(localStorage)), saved)
+  console.log('统一地图、纯文字建议和带附件的建议包检查通过')
   await click('#list .place')
   await click('[data-mode="walk"]')
   await shot('walk')
+  assert.ok(await page.isHidden('#lift'))
   const current = () => page.locator('#coords').textContent()
   const before = await current()
   assert.match(await page.locator('#hint').innerText(), /空格跳跃/)
@@ -305,6 +344,7 @@ try {
   await page.keyboard.up('w')
   assert.notEqual(await current(), before)
   await click('[data-mode="fly"]')
+  assert.ok(await page.isVisible('#lift'))
   const low = await current()
   await page.keyboard.down('e')
   await page.waitForFunction((start) => document.querySelector('#coords').textContent !== start, low)
@@ -316,7 +356,7 @@ try {
   assert.equal(await page.locator('#list .place').count(), expected('whu'))
   await shot('whu')
   // Keep the pointer still through the press animation, then release on the same pin.
-  const pin = page.locator('#labels .label:not(.issue):visible').first()
+  const pin = page.locator('#labels .label:visible').first()
   const name = await pin.textContent()
   const box = await pin.boundingBox()
   const origin = await current()
@@ -332,24 +372,23 @@ try {
   await click('#list .place')
   await click('[data-mode="walk"]')
   await shot('cherry')
-  await localTools()
   if (campus !== 'whu') {
-    assert.equal(await page.locator('.record').count(), 0)
     await click('#school')
     await click('[data-campus="' + campus + '"]')
     await ready()
-    await localTools()
   }
-  assert.equal(await page.locator('.record').count(), 1)
-  await click('[data-delete]')
-  await click('#contribute')
-  assert.ok(await page.isHidden('#popup'))
+  assert.equal(await page.locator('#school span').textContent(), byId.get(campus).name)
   await page.setViewportSize({ width: 390, height: 844 })
   await page.waitForTimeout(250)
   await page.waitForSelector('#unfold')
   assert.ok(await modeLabel.isVisible())
   await checkToolbar()
+  await click('[data-mode="orbit"]')
   await shot('mobile')
+  if (offline) {
+    await checkLift(1, () => page.tap('#lift [data-dir="1"]'))
+    await checkLift(-1, () => page.tap('#lift [data-dir="-1"]'))
+  }
   await click('#layers')
   await shot('view-tools')
   await click('#contribute')
@@ -363,6 +402,9 @@ try {
     await page.tap('#contribute')
     await page.tap('#mini canvas')
     await page.waitForSelector('#choose-files')
+    await page.tap('#material-guide summary')
+    assert.ok(await guide.locator('dl').isVisible())
+    await page.tap('#material-guide summary')
     await page.touchscreen.tap(5, 5)
     assert.ok(await page.isHidden('#dialog'))
   }
@@ -441,7 +483,7 @@ try {
   console.log(
     '通过',
     offline ? '断网单文件' : '静态网站',
-    '浏览、标注、窄屏、双击入口和无 WebGL 平面图检查',
+    '浏览、建议提交、窄屏、双击入口和无 WebGL 平面图检查',
     hasLocal ? '含两校切换' : '',
   )
 } finally {

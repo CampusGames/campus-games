@@ -1,5 +1,3 @@
-import Ajv from 'ajv'
-import standalone from 'ajv/dist/standalone/index.js'
 import { resolve, dirname, sep } from 'node:path'
 import { sources, officialRoot } from './scripts/sources.mjs'
 import { randomBytes } from 'node:crypto'
@@ -68,17 +66,6 @@ export default defineConfig(({ mode, command }) => {
         name: 'campus-games-local-inbox',
         configureServer: local ? localInbox : undefined,
         configurePreviewServer: mode === 'localweb' ? localInbox : undefined,
-      },
-      {
-        name: 'campus-games-map-validator',
-        resolveId(id) {
-          if (id === 'virtual:map-validator') return '\0' + id
-        },
-        load(id) {
-          if (id !== '\0virtual:map-validator') return
-          const ajv = new Ajv({ code: { source: true, esm: true }, unicode: false, logger: false })
-          return standalone(ajv, ajv.compile(JSON.parse(readFileSync('docs/map.schema.json', 'utf8'))))
-        },
       },
       {
         name: 'campus-games-offline',

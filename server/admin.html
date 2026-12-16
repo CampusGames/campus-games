@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>地图资料收件箱 · 校园游戏</title>
+    <title>地图建议收件箱 · 校园游戏</title>
     <style>
       * {
         box-sizing: border-box;
@@ -41,6 +41,7 @@
         flex-wrap: wrap;
         gap: 10px;
       }
+      header a,
       input,
       button {
         background: white;
@@ -63,6 +64,11 @@
         background: #2167ed;
         color: white;
         border-color: #2167ed;
+      }
+      header a {
+        color: #1758c7;
+        margin-left: auto;
+        text-decoration: none;
       }
       button:disabled {
         opacity: 0.5;
@@ -92,7 +98,7 @@
   </head>
   <body>
     <main>
-      <h1>地图资料收件箱</h1>
+      <h1>地图建议收件箱</h1>
       <form>
         <input
           type="password"
@@ -101,9 +107,9 @@
           required
           autocomplete="off"
         />
-        <button type="submit">查看资料</button><button type="button" hidden>退出</button>
+        <button type="submit">查看建议</button><button type="button" hidden>退出</button>
       </form>
-      <p id="status" role="status">仅供地图维护者使用。请在隔离环境检查文件，勿公开原始资料。</p>
+      <p id="status" role="status">仅供管理员使用。请在隔离环境检查文件，勿公开原始资料。</p>
       <section></section>
     </main>
     <script>
@@ -123,18 +129,16 @@
         const { id, campus, variant, createdAt, note, files } = entry
         const card = document.createElement('article')
         card.innerHTML =
-          '<header><span></span><button>下载 ZIP</button></header><h2></h2><p></p><small></small><small></small>'
+          '<header><span></span><a target="_blank" rel="noopener noreferrer">查看位置</a><button>下载 ZIP</button></header><h2></h2><p></p><small></small><small></small>'
         const [header, title, body, info, receipt] = card.children
         header.firstChild.textContent =
           campus + ' · ' + (variant === 'local' ? '本机模型' : '公开模型') + ' · ' + note.category
+        header.querySelector('a').href = entry.viewUrl
         title.textContent = note.area
         body.textContent = note.text
         const mb = files.reduce((total, file) => total + file.size, 0) / 1024 / 1024
         info.textContent =
-          files.length +
-          ' 个附件 · ' +
-          mb.toFixed(2) +
-          ' MB　' +
+          (files.length ? files.length + ' 个附件 · ' + mb.toFixed(2) + ' MB　' : '文字建议　') +
           note.point.map((v, i) => 'XYZ'[i] + ' ' + v.toFixed(2)).join('  ') +
           ' m'
         receipt.textContent = new Date(createdAt).toLocaleString() + ' · ' + id
@@ -163,7 +167,7 @@
         list.replaceChildren()
         password.hidden = password.disabled = false
         password.value = ''
-        login.textContent = '查看资料'
+        login.textContent = '查看建议'
         logout.hidden = true
         statusText.textContent = '已退出'
       }
@@ -179,9 +183,7 @@
           logout.hidden = false
           list.replaceChildren()
           statusText.textContent =
-            '共 ' +
-            entries.length +
-            ' 份资料 · 解压后，在同版校园的「修改 → 本机工具」中导入 review.json 即可回到视点。'
+            '共 ' + entries.length + ' 条建议 · 点击「查看位置」核对选点，审核采纳后统一更新地图。'
           entries.forEach(show)
         } catch (err) {
           logout.onclick()
