@@ -13,6 +13,8 @@ concurrency:
 
 jobs:
   build:
+    env:
+      CAMPUS_CONTENT_REF: ${{ vars.CAMPUS_CONTENT_REF }}
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
@@ -24,33 +26,20 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
-      # Only a maintainer-selected community commit can change the trusted release.
-      - uses: actions/checkout@v7
-        if: vars.CAMPUS_CONTENT_REF != ''
-        with:
-          repository: CampusGames/community
-          ref: ${{ vars.CAMPUS_CONTENT_REF }}
-          path: .local/release/community
-          persist-credentials: false
-      - name: Build built-in or pinned content
+      - name: Build the verified release
         env:
           VITE_SUBMISSIONS_URL: ${{ vars.VITE_SUBMISSIONS_URL }}
           VITE_COMMUNITY_URL: ${{ vars.VITE_COMMUNITY_URL }}
-          CAMPUS_CONTENT_REF: ${{ vars.CAMPUS_CONTENT_REF }}
         run: |
-          if [ -n "$CAMPUS_CONTENT_REF" ]; then
-            node scripts/release-content.mjs .local/release/community
-          else
-            npm run build
-          fi
+          npm run build
+          node scripts/release-content.mjs
       - name: Launch every pinned map and mode combination offline
-        if: vars.CAMPUS_CONTENT_REF != ''
         run: |
           npx playwright install --with-deps --only-shell chromium
-          npm run test:combinations
+          npm run test:combinations -- dist
       - uses: actions/upload-pages-artifact@v5
         with:
-          path: ${{ vars.CAMPUS_CONTENT_REF && 'dist-content' || 'dist' }}
+          path: dist
 
   deploy:
     needs: build

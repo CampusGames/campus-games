@@ -1,3 +1,4 @@
+import { sources } from './sources.mjs'
 import { chromium } from 'playwright'
 import { createServer } from 'vite'
 import { writeFileSync } from 'node:fs'
@@ -19,6 +20,11 @@ try {
   })
   await page.route('**/previews', (r) => r.fulfill({ contentType: 'text/html', body: '<body></body>' }))
   await page.goto(server.resolvedUrls.local[0] + 'previews')
+  const editable = new Set(
+    sources('map')
+      .filter((m) => !m.installed)
+      .map((m) => m.id),
+  )
   const maps = await page.evaluate(async () =>
     (await import('/src/registry.js')).maps.map((m) => ({
       id: m.id,
@@ -29,6 +35,10 @@ try {
   )
   for (const { id, local, ids, overview } of maps) {
     if (process.argv[2] && !process.argv[2].startsWith('--') && id !== process.argv[2]) continue
+    if (!local && !editable.has(id)) {
+      if (process.argv.includes(id)) throw Error('请在独立地图仓库修改预览图，锁定的版本为只读')
+      continue
+    }
     const base = 'src/maps/' + id + (local ? '/local/' : '/')
     console.log('生成预览', base)
     await page.evaluate(async (id) => {

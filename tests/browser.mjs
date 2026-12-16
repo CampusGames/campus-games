@@ -1,6 +1,7 @@
+import { sources, workSource } from '../scripts/sources.mjs'
 import { chromium } from 'playwright'
 import assert from 'node:assert/strict'
-import { existsSync, mkdirSync, readdirSync, readFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { preview } from 'vite'
@@ -52,19 +53,17 @@ try {
     return out + '/' + name
   }
   // Derive the expected list from source files independently of Vite's registry.
-  const available = readdirSync('src/maps', { withFileTypes: true })
-    .filter((entry) => entry.isDirectory())
-    .flatMap(({ name }) => {
-      const root = 'src/maps/' + name + '/'
-      const bundled = existsSync(root + 'scene.js') || existsSync(root + 'model.glb')
-      if (!bundled && !(offline && existsSync(root + 'local/scene.js'))) return []
-      const map = JSON.parse(readFileSync(root + 'map.json', 'utf8'))
-      if (offline && existsSync(root + 'local/scene.js') && existsSync(root + 'local/places.json'))
-        map.places.push(...JSON.parse(readFileSync(root + 'local/places.json', 'utf8')))
-      return [map]
-    })
+  const available = sources('map').flatMap(({ src, local }) => {
+    const root = src + '/'
+    const bundled = existsSync(root + 'scene.js') || existsSync(root + 'model.glb')
+    if (!bundled && !(offline && existsSync(local + '/scene.js'))) return []
+    const map = JSON.parse(readFileSync(root + 'map.json', 'utf8'))
+    if (offline && existsSync(local + '/scene.js') && existsSync(local + '/places.json'))
+      map.places.push(...JSON.parse(readFileSync(local + '/places.json', 'utf8')))
+    return [map]
+  })
   const ids = available.map((map) => map.id).sort()
-  for (const id of ['whu', 'zgca']) assert.ok(ids.includes(id), '缺少内置校园 ' + id)
+  for (const id of ['whu', 'zgca']) assert.ok(ids.includes(id), '缺少官方校园 ' + id)
   const hasLocal = offline && existsSync('src/maps/zgca/local/scene.js')
   const campus = process.env.PLAYTEST_CAMPUS || (hasLocal ? 'zgca' : 'whu')
   const byId = new Map(available.map((map) => [map.id, map]))
@@ -224,7 +223,7 @@ try {
   await page.fill('#description', '按照片调整台阶')
   await page.setInputFiles('#attachments', notes)
   assert.match(await page.locator('#transfer').innerText(), /照片/)
-  const attachment = 'src/maps/zgca/gate.webp'
+  const attachment = workSource('map', 'zgca') + '/gate.webp'
   await page.setInputFiles('#attachments', [attachment, attachment])
   await click('#attachment-list button')
   assert.equal(await page.locator('#attachment-list button').count(), 1)

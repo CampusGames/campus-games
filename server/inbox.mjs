@@ -1,18 +1,18 @@
-import { createReadStream, readFileSync, readdirSync } from 'node:fs'
+import { createReadStream, readFileSync } from 'node:fs'
 import { mkdir, mkdtemp, readFile, readdir, rename, rm, statfs, writeFile } from 'node:fs/promises'
 import { randomUUID, timingSafeEqual } from 'node:crypto'
 import { homedir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { pipeline } from 'node:stream/promises'
 import { maxBytes, submissionZip } from '../src/core/submission.js'
+import { sources } from '../scripts/sources.mjs'
 import { Invalid, receive } from './receive.mjs'
 
 const api = '/api/submissions'
 const admin = readFileSync('server/admin.html')
 const maps = new Map()
-for (const folder of readdirSync('src/maps', { withFileTypes: true })) {
-  if (!folder.isDirectory()) continue
-  const map = JSON.parse(readFileSync(join('src/maps', folder.name, 'map.json'), 'utf8'))
+for (const { src } of sources('map')) {
+  const map = JSON.parse(readFileSync(join(src, 'map.json'), 'utf8'))
   maps.set(map.id, map)
 }
 

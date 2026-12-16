@@ -1,8 +1,8 @@
 # 来源与许可边界
 
 - Campus Games 新增的程序代码使用 [MIT](LICENSE)。此许可不替代第三方数据、场景、美术、校名和标识各自的权利说明。
-- 北京中关村学院的实时模型及配图经原作者 liwenyu2002 授权随本项目公开发布。原作者、上游版本、改动范围和第三方许可见[地图来源](src/maps/zgca/CREDITS.md)。再次使用时请核对相应素材的权限。
-- 武汉大学沿用用户提供的 WHU 初版及其[资料与许可](src/maps/whu/SOURCES.md)。© OpenStreetMap contributors，派生数据库保留 [ODbL 1.0](https://www.openstreetmap.org/copyright)。地图包中包含原始派生数据 `campus.json`，UI 和单文件版也提供下载。高程数据沿用 Mapzen、USGS、NOAA 的来源说明。
+- 北京中关村学院的实时模型及配图经原作者 liwenyu2002 授权随本项目公开发布。原作者、上游版本、改动范围和第三方许可见[地图来源](https://github.com/CampusGames/map-zgca/blob/v1.0.0/src/maps/zgca/CREDITS.md)。再次使用时请核对相应素材的权限。
+- 武汉大学沿用用户提供的 WHU 初版及其[资料与许可](https://github.com/CampusGames/map-whu/blob/v1.0.0/src/maps/whu/SOURCES.md)。© OpenStreetMap contributors，派生数据库保留 [ODbL 1.0](https://www.openstreetmap.org/copyright)。地图包中包含原始派生数据 `campus.json`，UI 和单文件版也提供下载。高程数据沿用 Mapzen、USGS、NOAA 的来源说明。
 - [Three.js](public/licenses/Three.txt) 用于渲染，[Lucide](public/licenses/Lucide.txt) 提供图标。[Barlow Condensed](public/licenses/Barlow-OFL.txt) 黑斜体拉丁子集来自本机 ZGCA2，原字体来自 [Google Fonts](https://github.com/google/fonts/tree/main/ofl/barlowcondensed)。
 - 本项目不代表任何高校。公开发布前，维护者应复核使用的各校模型、标志与数据许可，保证保留署名。
 - [client-zip](public/licenses/ClientZip.txt) 用于生成地图资料包。投稿仅供维护者参考改图，项目的 MIT 许可不涵盖投稿原件。

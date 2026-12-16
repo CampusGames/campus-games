@@ -1,4 +1,5 @@
-import { cpSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { officialRoot } from './sources.mjs'
+import { existsSync, cpSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import Ajv from 'ajv'
 
@@ -15,6 +16,8 @@ const target = join('src', 'maps', id)
 const template = new URL('../templates/map/', import.meta.url)
 const map = JSON.parse(readFileSync(new URL('map.json', template), 'utf8'))
 try {
+  const official = officialRoot()
+  if (official && existsSync(join(official, target))) throw Error('该标识已由官方作品使用')
   mkdirSync(target)
 } catch (error) {
   if (error.code !== 'EEXIST') throw error

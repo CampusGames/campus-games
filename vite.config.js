@@ -1,6 +1,7 @@
 import Ajv from 'ajv'
 import standalone from 'ajv/dist/standalone/index.js'
-import { resolve } from 'node:path'
+import { resolve, dirname, sep } from 'node:path'
+import { sources, officialRoot } from './scripts/sources.mjs'
 import { randomBytes } from 'node:crypto'
 import { defineConfig } from 'vite'
 import { readFileSync, readdirSync, writeFileSync, existsSync } from 'node:fs'
@@ -14,15 +15,10 @@ async function localInbox(server) {
 
 function notices(local) {
   const dirs = ['public/licenses']
-  for (const root of ['src/maps', 'src/modes']) {
-    for (const item of readdirSync(root, { withFileTypes: true })) {
-      if (!item.isDirectory()) continue
-      const path = root + '/' + item.name
-      dirs.push(path)
-      for (const sub of local ? ['model', 'local'] : ['model']) {
-        if (existsSync(path + '/' + sub)) dirs.push(path + '/' + sub)
-      }
-    }
+  for (const { src, local: overlay } of [...sources('map'), ...sources('mode')]) {
+    dirs.push(src)
+    if (existsSync(resolve(src, 'model'))) dirs.push(resolve(src, 'model'))
+    if (local && existsSync(overlay)) dirs.push(overlay)
   }
   return [
     'LICENSE',
@@ -38,12 +34,36 @@ function notices(local) {
 }
 
 export default defineConfig(({ mode, command }) => {
+  const official = officialRoot()
+  const installed = resolve(official || '.local/no-default-works', 'src')
   const offline = mode === 'offline' || mode === 'portable'
   const local = mode === 'offline' || mode === 'localweb' || (command === 'serve' && mode !== 'public')
   return {
     base: './',
-    resolve: { alias: { '#overlays': resolve(local ? 'src/overlays.js' : 'src/public.js') } },
+    resolve: {
+      alias: {
+        '#installed': installed,
+        '#overlays': resolve(local ? 'src/overlays.js' : 'src/public.js'),
+      },
+    },
     plugins: [
+      {
+        name: 'campus-games-content-imports',
+        resolveId(specifier, importer) {
+          if (!official || !importer || !specifier.startsWith('.')) return
+          const target = resolve(dirname(importer), specifier)
+          // The public v1 packages import platform modules relative to their original src/ path.
+          if (target.startsWith(installed + sep)) {
+            const rel = target.slice(installed.length + 1)
+            if (['core', 'view', 'ui'].includes(rel.split(sep)[0])) return resolve('src', rel)
+          }
+          if (!local) return
+          // Preserve the original local importer layout, including existing private overlays.
+          if (target === resolve('src/maps/zgca/adapter.js')) return resolve('scripts/zgca-local.js')
+          if (target === resolve('src/maps/zgca/index-rects.js'))
+            return resolve(installed, 'maps/zgca/index-rects.js')
+        },
+      },
       {
         name: 'campus-games-local-inbox',
         configureServer: local ? localInbox : undefined,

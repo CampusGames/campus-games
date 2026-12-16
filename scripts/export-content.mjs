@@ -1,13 +1,18 @@
+import { workSource } from './sources.mjs'
 import { mkdirSync, renameSync, writeFileSync, existsSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { engine, sourcePath, copyFiles, files, json } from './content-lib.mjs'
 
 // A new checkout is initialized separately. Never update or overwrite an author's files here.
-function create(kind, id, target) {
+async function create(kind, id, target) {
   if (!target) throw Error('用法 npm run content:export -- map whu <新目录>，模板使用 template 代替 whu')
   const template = id === 'template'
   if (!['map', 'mode'].includes(kind)) throw Error('类型应为 map 或 mode')
-  const src = template ? join(engine, 'templates', kind) : join(engine, sourcePath(kind, id))
+  if (!template && !existsSync(join(engine, sourcePath(kind, id), kind + '.json'))) {
+    const { sync } = await import('./sync-content.mjs')
+    sync()
+  }
+  const src = template ? join(engine, 'templates', kind) : workSource(kind, id, engine)
   const manifest = json(join(src, kind + '.json'))
   if (template) id = manifest.id
   const relative = sourcePath(kind, id)
@@ -26,7 +31,6 @@ function create(kind, id, target) {
   }
   const test = 'tests/' + id + '.test.js'
   if (!template && existsSync(join(engine, test))) copyFiles(engine, root, [test])
-  if (kind === 'map' && id === 'whu') copyFiles(engine, root, ['scripts/whu-streets.py'])
   copyFiles(join(engine, 'templates/creator'), root)
   mkdirSync(join(root, '.github'))
   renameSync(join(root, 'workflows'), join(root, '.github/workflows'))
@@ -79,7 +83,7 @@ function create(kind, id, target) {
   console.log('已创建', root)
 }
 try {
-  create(...process.argv.slice(2))
+  await create(...process.argv.slice(2))
 } catch (error) {
   console.error(error.message)
   process.exitCode = 1

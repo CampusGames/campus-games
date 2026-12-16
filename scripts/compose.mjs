@@ -26,6 +26,7 @@ function assemble(items, stage, includeTests) {
     'server',
     'docs/map.schema.json',
     'scripts/check-maps.mjs',
+    'scripts/sources.mjs',
     'scripts/check-modes.mjs',
   ]) {
     const from = join(engine, file)

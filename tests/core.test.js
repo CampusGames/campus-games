@@ -1,3 +1,4 @@
+import { workSource } from '../scripts/sources.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
@@ -11,7 +12,7 @@ import { Scene } from 'three'
 
 const read = (f) => JSON.parse(readFileSync(f, 'utf8'))
 const validate = new Ajv().compile(read('docs/map.schema.json'))
-const map = read('src/maps/zgca/map.json')
+const map = read(workSource('map', 'zgca') + '/map.json')
 const flat = { height: () => 0, walk: () => 0 }
 test('manifest schema and semantic checks reject unusable maps', () => {
   assert.ok(validate(map))

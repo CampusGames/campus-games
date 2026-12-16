@@ -7,20 +7,20 @@
 | 想做什么 | 去哪里 |
 | --- | --- |
 | 纠正地标或提供照片 | 在校园漫游里打开「修改」，参考[素材投稿](docs/submissions.md) |
-| 修复已有地图或玩法 | 优先向该作品维护仓库提交 PR。独立仓库尚未发布时，提交到本仓库相应的 `src/maps/` 或 `src/modes/` 子目录 |
+| 修复已有地图或玩法 | 向 [map-whu](https://github.com/CampusGames/map-whu)、[map-zgca](https://github.com/CampusGames/map-zgca) 或 [mode-royale](https://github.com/CampusGames/mode-royale) 提交 PR |
 | 发布新作或自己的改编版 | 在自己账号下维护作品，可向 `community` 申请收录试玩链接。参见[创作者指南](docs/creators.md) |
 | 调整大厅、渲染器、通用接口或创作工具 | 在本仓库提出 Issue 或提交 PR |
 
 ## 贡献新校园
 
 1. 可以先搜索现有 Issue，看看是否已有同学在做同一所学校。已有独立仓库的作者可以提交[新地图提案](https://github.com/CampusGames/campus-games/issues/new?template=new-map.md)，附上仓库、固定版本、许可和维护方式。作者可以继续在原仓库开发。当前由维护者审核后通过 PR 接入，游戏不会自动拉取外部代码。
-2. 在自己的分支中运行 `npm ci` 和 `npm run create:map -- my-campus`。按[地图格式](docs/maps.md)替换示例内容。可以直接提交 `src/maps/<id>/`，无需改动大厅和地图列表。
+2. 在自己的分支中运行 `npm ci` 和 `npm run create:map -- my-campus`。按[地图格式](docs/maps.md)替换示例内容。试做后可导出到新目录，在独立仓库发布。
 3. 在 `CREDITS.md` 写明作者、联系方式或仓库链接、模型和贴图的来源、许可及已知误差。在 `map.json` 的 `credit` 写简短署名。尚未确认授权的素材请只提供说明。
 4. 更新预览，检查漫游与光圈对决能否启动，用 PR 附上测试结果和可分享的截图。使用 `scene.js` 时请说明自定义逻辑，方便代码审查。
 
 ## 贡献新玩法
 
-在自己的仓库使用[玩法模板](docs/creators.md)，或在本仓库运行 `npm run create:mode -- my-mode`。修改 `src/modes/my-mode/` 下的规则、介绍、地图要求和署名。大厅自动发现玩法。PR 请说明获胜条件、适用地图和退出时的清理逻辑，附上试玩方法。可以参考 `royale/` 的规则测试。
+在自己的仓库使用[玩法模板](docs/creators.md)，或在本仓库运行 `npm run create:mode -- my-mode`。修改 `src/modes/my-mode/` 下的规则、介绍、地图要求和署名。大厅自动发现玩法。PR 请说明获胜条件、适用地图和退出时的清理逻辑，附上试玩方法。可以参考 [mode-royale](https://github.com/CampusGames/mode-royale) 的规则测试。
 
 ## 地图修正
 

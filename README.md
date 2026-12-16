@@ -9,11 +9,11 @@ Campus Games 是一个可以自己添加地图的 3D 校园游戏平台。在浏
 | 武汉大学 | 珞珈山校区，含三个学部 | 34 | [校园漫游](https://campusgames.github.io/campus-games/#whu) · [光圈对决](https://campusgames.github.io/campus-games/#royale/whu) |
 | 北京中关村学院 | 大牛房校区 C 区、D 区及周边 | 12 | [校园漫游](https://campusgames.github.io/campus-games/#zgca) · [光圈对决](https://campusgames.github.io/campus-games/#royale/zgca) |
 
-![武汉大学樱顶，三维场景渲染](src/maps/whu/preview.webp)
+![武汉大学樱顶，三维场景渲染](https://raw.githubusercontent.com/CampusGames/map-whu/v1.0.0/src/maps/whu/preview.webp)
 
 ## 开始使用
 
-从源码启动需要 Node.js 22.13 或更高版本。
+从源码启动需要 Git 和 Node.js 22.13 或更高版本。首次运行 `npm start` 需要联网。平台按 [official.ref](official.ref) 指定的社区清单获取[武汉大学](https://github.com/CampusGames/map-whu)、[北京中关村学院](https://github.com/CampusGames/map-zgca)和[光圈对决](https://github.com/CampusGames/mode-royale)。校验通过后缓存在 `.local/official/`，之后可断网启动。校园漫游由平台提供。
 
 ```sh
 git clone https://github.com/CampusGames/campus-games.git
@@ -39,13 +39,13 @@ npm run dev
 
 在终端显示的开发地址后加 `#my-campus` 打开虚构的「银杏书院」。修改 `src/maps/my-campus/map.json` 里的校名和地标，再试着移动 `scene.js` 中的图书馆。示例自带预览和碰撞，已有同名目录时命令会停止。
 
-可以直接提交一所校园的 PR，也可以通过[新地图提案](https://github.com/CampusGames/campus-games/issues/new?template=new-map.md)介绍你独立维护的地图仓库。详见[贡献指南](CONTRIBUTING.md)。
+请在独立仓库发布新校园，也可以通过[新地图提案](https://github.com/CampusGames/campus-games/issues/new?template=new-map.md)介绍你独立维护的地图仓库。详见[贡献指南](CONTRIBUTING.md)。
 
 ## 运行和分发
 
 改代码时运行 `npm run dev`，按终端显示的地址打开。执行 `npm run offline` 刷新项目根目录的单文件。执行 `npm run build` 生成可在子路径部署的公开目录 `dist/`，含独立的公开版离线文件。用 `npm run preview` 在本地验证。含本机模型的 `dist-local/` 与根目录 `campus-games.html` 请留在本机。
 
-推送到 `main` 后，[Pages 工作流](.github/workflows/pages.yml)会从干净的仓库运行单元测试、构建并发布 `dist/`。两校均已内置。[下载单文件版](https://campusgames.github.io/campus-games/campus-games.html)后可以离线使用。
+推送到 `main` 后，[Pages 工作流](.github/workflows/pages.yml)会从干净的仓库运行单元测试、构建并发布 `dist/`。发布前会检查所有地图与玩法组合能否启动。[下载单文件版](https://campusgames.github.io/campus-games/campus-games.html)后可以离线使用。
 
 ### 可选：在本机试用北京中关村学院的上游版本
 
@@ -119,11 +119,11 @@ npm run offline
 npm run playtest -- --offline
 ```
 
-- `src/maps/<id>/` 保存地图。Vite 自动发现目录，模型和地形按需加载。
+- `src/maps/<id>/` 用于本机试做地图。Vite 自动发现目录，模型和地形按需加载。
 - `src/core/` 提供相机、坐标、地表、碰撞和标注规则。与 Three.js 和 DOM 分离。
 - `src/view/` 提供渲染、光照、材质、GLB 适配、附加物体及检查图层。
 - `src/ui/` 与 `src/main.js` 提供首页、模式切换和地图查看器。
-- `src/modes/royale/` 包含光圈对决的寻路、模拟规则、画面、音效和操作。两种模式共用地图和步行控制，当前仅支持本机游玩。
-- `npm run previews -- whu` 根据现有场景重新渲染预览和地标照片，会覆盖同名预览。加 `--public` 选公开版。加 `--overview` 则同时重建顶部正射图。
+- 修改正式地图或玩法请向上方独立仓库发起 PR。升级和回退见[发布说明](docs/content-release.md)。
+- `npm run previews -- my-campus` 根据现有场景重新渲染预览和地标照片，会覆盖同名预览。加 `--public` 选公开版。加 `--overview` 则同时重建顶部正射图。
 
 模型未经实测认证，无法保证楼层、道路、植被、材质或碰撞准确。请勿将模型用于导航或测量。

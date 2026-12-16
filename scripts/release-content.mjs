@@ -1,29 +1,11 @@
-import { execFileSync } from 'node:child_process'
-import { join, resolve } from 'node:path'
-import { engine, json, releasePlan } from './content-lib.mjs'
+// Report the exact verified sources used for the Pages build, excluding local experiments.
+import { writeFileSync } from 'node:fs'
+import { sync } from './sync-content.mjs'
+import { sources } from './sources.mjs'
+import { directoryReport } from './compatibility.mjs'
 
-const dir = resolve(process.argv[2])
-const revision = execFileSync('git', ['-C', dir, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()
-const file = join(dir, 'official.lock.json')
-const works = releasePlan(json(file), process.env.CAMPUS_CONTENT_REF, revision)
-for (const work of works) {
-  execFileSync(
-    'git',
-    [
-      'clone',
-      '--quiet',
-      '--depth',
-      '1',
-      '--single-branch',
-      '--branch',
-      work.tag,
-      work.url,
-      resolve(dir, '..', work.repository),
-    ],
-    { stdio: 'inherit', env: { ...process.env, GIT_TERMINAL_PROMPT: '0' } },
-  )
-}
-// compose checks the digest of every work and of its actual staged files before Vite runs.
-execFileSync(process.execPath, [join(engine, 'scripts/compose.mjs'), 'build', file], {
-  stdio: 'inherit',
-})
+const lock = sync()
+const extras = [...sources('map'), ...sources('mode')].filter((work) => !work.installed)
+if (extras.length) throw Error('官方发布只允许清单内的作品 ' + extras.map((work) => work.id).join(', '))
+writeFileSync('dist/content-versions.json', JSON.stringify(lock.packages, null, 2) + '\n')
+writeFileSync('dist/compatibility.json', JSON.stringify(directoryReport(process.cwd()), null, 2) + '\n')

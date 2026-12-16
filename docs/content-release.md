@@ -2,6 +2,12 @@
 
 本页供发布维护者使用。玩家创作与投稿见[创作者指南](creators.md)。
 
+## 默认版本
+
+安装 Git 和 Node.js 22.13+ 后运行 `npm ci` 和 `npm start`。平台用 [official.ref](../official.ref) 指定的 40 位提交号获取 `CampusGames/community` 中的 `official.lock.json`。若设置了 `CAMPUS_CONTENT_REF`，本次运行优先使用该提交号。
+
+首次运行需联网。平台按标签获取仓库，逐个校验实际文件与 SHA-256，再将完整版本放进已忽略的 `.local/official/<提交号>/`。重复启动时重新验证本机缓存，无需联网。`npm run content:sync` 可提前准备。若缓存被手动更改，先备份并移走对应版本目录，再执行同步。已有的私有覆盖包仍在 `src/maps/zgca/local/`，仅用于本机预览与本机离线包。
+
 ## 本地复核
 
 把 `community`、`map-whu`、`map-zgca` 和 `mode-royale` 放在同一个父目录中。以下命令假定它们放在与平台同级的 `campus-games-content/` 下。从平台根目录运行。
@@ -16,23 +22,20 @@ npm run test:combinations
 npm run preview:content
 ```
 
-- `npm run build` 使用主仓内置作品，输出 `dist/`，供迁移期回退。
-- `npm run content:build` 使用指定的独立作品，输出 `dist-content/`。不会覆盖内置源文件。校园漫游始终由平台提供。双击输出中的 `campus-games.html` 可断网试玩。
+- `npm run build` 自动获取锁定版本并输出 `dist/`。主仓不保存官方地图与对决源码。
+- `npm run content:build` 使用指定的独立作品，输出 `dist-content/`。不会修改任何作品仓库。校园漫游始终由平台提供。双击输出中的 `campus-games.html` 可断网试玩。
 - `npm run test:combinations` 读取上次组合构建生成的 `compatibility.json`，逐项检查大厅、禁用原因、加载和首帧。实际游玩再检查碰撞、出生点、重开和退出。详见[责任分工](creators.md#谁负责地图与玩法的兼容性)。
 - 导出工具读取当前工作区。`npm run content:export -- map whu ../new-copy` 只写入新目录，忽略本机覆盖包。首次发布前请核对当前未提交的改动、许可证、作者署名和新仓库历史起点。导出不会带走平台的 Git 历史。
 
-## 先开社区目录，再按需启用独立版本
+## 线上配置
 
-1. 先发布支持接口 v1 的平台版本，记录完整提交号。保持 `CAMPUS_CONTENT_REF` 为空时，线上构建仍走内置路径。
-2. 发布模板和审核过的作品。将两个模板仓库设为 GitHub 模板仓库，方便作者创建副本。作者可自行选择静态托管，使用随作品提供的 Pages 工作流时需填写下表的 `CAMPUS_GAMES_REF`。作品的独立站点可自行迭代。
-3. 发布 `community` 后，其工作流提供 `catalog.json`。验证实际地址能从主站读取，再在平台设置 `VITE_COMMUNITY_URL` 并重新构建。之后收录作品只影响社区目录。失败或无条目时，玩家仍可进入内置游戏。
-4. 如需用独立仓库取代内置版本，先为各官方作品创建与 `package.json` 一致的标签，例如 `v1.0.0`。核对已审核源码与 `official.lock.json` 完全一致，提交清单到 `community`。在主仓填写对应的 `CAMPUS_CONTENT_REF`，从 `main` 手动运行 **Publish Campus Games**。当前流程从公开仓库读取内容，未配置跨仓私有访问。
+平台 Pages 会验证锁定的源码和兼容性，在浏览器中启动各组合后才部署。独立模板的发布流程与社区登记互不依赖。运行作品自己的页面发布工作流前，在该仓库选择 GitHub Actions 作为 Pages 来源。
 
 | 设置位置 | 仓库变量 | 取值 |
 | --- | --- | --- |
 | 作品仓库 | `CAMPUS_GAMES_REF` | 已发布的 **campus-games** 平台提交号，40 位 |
 | 平台仓库 | `VITE_COMMUNITY_URL` | 可选的社区 JSON 地址，如 `https://campusgames.github.io/community/catalog.json`。留空隐藏入口 |
-| 平台仓库 | `CAMPUS_CONTENT_REF` | 可选的 **community** 清单提交号，40 位小写十六进制。留空使用内置作品 |
+| 平台仓库 | `CAMPUS_CONTENT_REF` | 可选的 **community** 清单提交号，40 位小写十六进制。留空使用 `official.ref` |
 
 社区登记和官方选版分开。站点不会将社区 JSON 当作代码执行，官方构建只拉取所选清单中的 `CampusGames/map-<id>` 与 `CampusGames/mode-<id>`，核对版本、源文件路径与字节摘要后再构建。打包完成后执行组合启动测试，测试失败会停止部署。摘要只校验作品源码目录，不替代源代码、素材和工作流审查。
 
@@ -50,4 +53,4 @@ npm run preview:content
 ```
 
 3. 比对新旧清单，检查只有预期作品的版本和摘要改变。试玩通过后，以 PR 将候选清单的内容更新到 `community/official.lock.json`，不保留临时清单。审核合并后，更新平台的 `CAMPUS_CONTENT_REF` 并重新运行发布工作流。记录平台提交号、清单提交号和各作品版本。
-4. 若作品有问题，把变量改回之前通过的清单提交号，确保旧标签仍存在并重新部署。若平台接口也已升级，同步选择之前验证过的平台版本。紧急情况下可清空变量重新构建内置版本。本地回退还需要把各作品源码切回旧清单指定的版本，单独换回清单不会改写本地源码。
+4. 若作品有问题，把变量改回之前通过的清单提交号，确保旧标签仍存在并重新部署。若平台接口也已升级，同步选择之前验证过的平台版本。若要同步更新所有开发者的默认版本，请在平台单独提交 `official.ref` 的变更。作者自己的仓库和本机素材始终保持原样。

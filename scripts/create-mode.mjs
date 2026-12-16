@@ -1,4 +1,5 @@
-import { cpSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { officialRoot } from './sources.mjs'
+import { existsSync, cpSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { checkGame } from '../src/core/games.js'
 
@@ -10,6 +11,8 @@ try {
   game.id = id
   checkGame(game, id)
   const target = join('src/modes', id)
+  const official = officialRoot()
+  if (official && existsSync(join(official, target))) throw Error('该标识已由官方作品使用')
   mkdirSync(target)
   cpSync(template, target, { recursive: true })
   writeFileSync(join(target, 'mode.json'), JSON.stringify(game, null, 2) + '\n')

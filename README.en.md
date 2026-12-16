@@ -4,11 +4,11 @@
 
 Explore a 3D campus in your browser, mark a building that needs a correction, or play a solo match against 11 AI opponents on the same map. The game runs locally without an account. The interface is in Chinese. The 3D view requires WebGL 2.
 
-![A view of the historic campus at Wuhan University](src/maps/whu/preview.webp)
+![A view of the historic campus at Wuhan University](https://raw.githubusercontent.com/CampusGames/map-whu/v1.0.0/src/maps/whu/preview.webp)
 
 ## Run locally
 
-Install Node.js 22.13 or later. Then run these commands.
+Install Git and Node.js 22.13 or later. Then run these commands.
 
 ```sh
 git clone https://github.com/CampusGames/campus-games.git
@@ -19,7 +19,7 @@ npm start
 
 Keep the terminal open. Visit the [lobby](http://127.0.0.1:4188/), [explore Wuhan University](http://127.0.0.1:4188/#whu), or [start a match](http://127.0.0.1:4188/#royale/whu). These links point to your local server.
 
-Both campuses are built in. Explore [Wuhan University](https://campusgames.github.io/campus-games/#whu) with 34 landmarks or [Beijing Zhongguancun Academy](https://campusgames.github.io/campus-games/#zgca) with 12. The academy model and images are included with permission from the original author. See the [map credits](src/maps/zgca/CREDITS.md) for attribution and licensing details.
+The first start downloads and verifies the maps and [Battle Royale](https://github.com/CampusGames/mode-royale) selected by [official.ref](official.ref). Later runs can reuse the cache in `.local/official/` offline. Send fixes to [map-whu](https://github.com/CampusGames/map-whu), [map-zgca](https://github.com/CampusGames/map-zgca) or the mode repository. Explore [Wuhan University](https://campusgames.github.io/campus-games/#whu) with 34 landmarks or [Beijing Zhongguancun Academy](https://campusgames.github.io/campus-games/#zgca) with 12. The academy model and images are included with permission from the original author. See the [map credits](https://github.com/CampusGames/map-zgca/blob/v1.0.0/src/maps/zgca/CREDITS.md) for attribution and licensing details.
 
 ## Play
 
@@ -57,7 +57,7 @@ npm run previews -- my-campus --overview
 npm run check:maps
 ```
 
-Open a pull request for one campus at a time. If you maintain a separate repository, [propose a map](https://github.com/CampusGames/campus-games/issues/new?template=new-map.md) with the repository URL, a specific revision, licensing details and a way to test it. Integration is reviewed manually. For new game modes, describe the objective, end conditions and map requirements in an issue.
+Publish each campus in its own repository, then [propose a map](https://github.com/CampusGames/campus-games/issues/new?template=new-map.md) with the repository URL, a specific revision, licensing details and a way to test it. Integration is reviewed manually. For new game modes, describe the objective, end conditions and map requirements in an issue.
 
 ## Test and distribute
 
@@ -74,4 +74,4 @@ npm run playtest -- --offline
 
 ## Licensing
 
-Original project code uses the [MIT License](LICENSE). See the [source notes](NOTICE.md) and each campus's credits for asset licenses. The [Wuhan University dataset](src/maps/whu/campus.json) derives from © OpenStreetMap contributors and is distributed under [ODbL 1.0](https://www.openstreetmap.org/copyright). These unofficial models contain estimates. Do not rely on them for navigation or measurement.
+Original project code uses the [MIT License](LICENSE). See the [source notes](NOTICE.md) and each campus's credits for asset licenses. The [Wuhan University dataset](https://github.com/CampusGames/map-whu/blob/v1.0.0/src/maps/whu/campus.json) derives from © OpenStreetMap contributors and is distributed under [ODbL 1.0](https://www.openstreetmap.org/copyright). These unofficial models contain estimates. Do not rely on them for navigation or measurement.

@@ -8,7 +8,7 @@
 | 新作品或独立改编版 | 作者自己的仓库 | 自行发布试玩页，可向 [community](https://github.com/CampusGames/community) 申请收录链接 |
 | 通用地图接口、渲染器、校园漫游、大厅和构建工具 | [campus-games](https://github.com/CampusGames/campus-games) | 通过平台测试后随平台版本发布 |
 
-迁移期间，若某个作品仓库还是空的，可先在平台对应的子目录提交改动。只向一个位置提交，并在发布前核对两边差异。内置副本保留供旧版构建与回退，独立构建会忽略内置作品目录。
+平台只记录默认清单提交号。修复正式作品请向上表的独立仓库发 PR。平台运行时会自动校验缓存，请勿直接编辑 `.local/official/`。校园漫游仍由平台维护。
 
 ## 第一次创作
 
@@ -22,13 +22,13 @@ npm run content:export -- mode template ../mode-hunt
 (cd ../mode-hunt && npm run rename:work -- hunt)
 ```
 
-也可以在 [map-template](https://github.com/CampusGames/map-template) 或 [mode-template](https://github.com/CampusGames/mode-template) 发布后，从自己的模板副本开始。进入新仓库执行一次 `npm run rename:work -- 自己的短标识`。使用小写字母开头，后面可用小写字母、数字和连字符，最多 48 个字符。避开 `explore`、`lobby`、`play` 和 `royale`。修复原作时保留原 ID。
+也可以在 [map-template](https://github.com/CampusGames/map-template) 或 [mode-template](https://github.com/CampusGames/mode-template) 选择 **Use this template** 创建自己的仓库。进入新仓库执行一次 `npm run rename:work -- 自己的短标识`。使用小写字母开头，后面可用小写字母、数字和连字符，最多 48 个字符。避开 `explore`、`lobby`、`play` 和 `royale`。修复原作时保留原 ID。
 
 在作品目录运行 `npm start`。默认从 `engine/`、`../campus-games/` 或 `../../campus-games/` 找平台，也可以设置 `CAMPUS_GAMES_ROOT` 指向平台的绝对路径。预览使用启动时的快照，改完源文件请重启。只有玩法时自动配上「银杏书院」，只有地图时自动提供「校园漫游」。
 
 - 地图作者编辑 `src/maps/ginkgo/map.json`，参考[地图格式](maps.md)替换场景、地标和预览图。模板是虚构校园。
 - 玩法作者从[校园寻宝](../templates/mode/)开始，编辑 `src/modes/hunt/mode.json` 的标题、操作说明和要求，在 `index.js` 里实现规则。大厅会自动读取已打包的模式。
-- 两类作品都要更新 `CREDITS.md`，保留原作者、素材来源与许可。变更模型或地理数据前，核对作品自己的使用范围。中关村学院的授权说明见[地图署名](../src/maps/zgca/CREDITS.md)，武大地理数据见[数据来源](../src/maps/whu/SOURCES.md)。
+- 两类作品都要更新 `CREDITS.md`，保留原作者、素材来源与许可。变更模型或地理数据前，核对作品自己的使用范围。中关村学院的授权说明见[地图署名](https://github.com/CampusGames/map-zgca/blob/v1.0.0/src/maps/zgca/CREDITS.md)，武大地理数据见[数据来源](https://github.com/CampusGames/map-whu/blob/v1.0.0/src/maps/whu/SOURCES.md)。
 
 在作品仓库运行 `npm test` 和 `npm run build`。将 `dist-content/` 发布到自己的静态站点即可试玩。也可双击 `dist-content/campus-games.html` 断网体验。新建的本地目录需要由作者自行选择版本库和发布地址。不要提交构建产物或本机素材。
 

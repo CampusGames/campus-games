@@ -1,8 +1,14 @@
+import { contentPaths } from './content-paths.js'
 import { checkGame } from './core/games.js'
 import explore from './ui/explore.json'
 
-const manifests = import.meta.glob('./modes/*/mode.json', { eager: true, import: 'default' })
-const entries = import.meta.glob('./modes/*/index.js')
+const manifests = contentPaths(
+  import.meta.glob(['./modes/*/mode.json', '#installed/modes/*/mode.json'], {
+    eager: true,
+    import: 'default',
+  }),
+)
+const entries = contentPaths(import.meta.glob(['./modes/*/index.js', '#installed/modes/*/index.js']))
 const extensions = Object.entries(manifests)
   .map(([file, manifest]) => {
     const game = checkGame(manifest, file.split('/')[2])

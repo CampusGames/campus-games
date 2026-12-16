@@ -1,8 +1,25 @@
+import { contentPaths } from './content-paths.js'
 import * as localMaps from '#overlays'
-const manifests = import.meta.glob('./maps/*/map.json', { eager: true, import: 'default' })
-const pictures = import.meta.glob('./maps/*/*.webp', { eager: true, import: 'default', query: '?url' })
-const models = import.meta.glob('./maps/*/model.glb', { import: 'default', query: '?url' })
-const scenes = import.meta.glob('./maps/*/scene.js')
+const manifests = contentPaths(
+  import.meta.glob(['./maps/*/map.json', '#installed/maps/*/map.json'], {
+    eager: true,
+    import: 'default',
+  }),
+)
+const pictures = contentPaths(
+  import.meta.glob(['./maps/*/*.webp', '#installed/maps/*/*.webp'], {
+    eager: true,
+    import: 'default',
+    query: '?url',
+  }),
+)
+const models = contentPaths(
+  import.meta.glob(['./maps/*/model.glb', '#installed/maps/*/model.glb'], {
+    import: 'default',
+    query: '?url',
+  }),
+)
+const scenes = contentPaths(import.meta.glob(['./maps/*/scene.js', '#installed/maps/*/scene.js']))
 
 // Each campus has one manifest and one scene. A local import is optional on
 // disk, so only list campuses with a model available in this build.

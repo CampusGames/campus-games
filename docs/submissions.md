@@ -42,7 +42,7 @@
    npm run inbox
    ```
 
-   `GAME_ORIGIN` 只含协议、主机和非默认端口。服务默认监听 `127.0.0.1:4190`，可用 `PORT` 覆盖端口。收件服务需要读取 `src/maps/*/map.json`，新增校园时记得同步更新并重启。
+   `GAME_ORIGIN` 只含协议、主机和非默认端口。服务默认监听 `127.0.0.1:4190`，可用 `PORT` 覆盖端口。收件服务通过 `npm run inbox` 自动加载当前清单中的地图及本地扩展。请与网站使用同一清单，更新后重启。
 3. 用 HTTPS 反向代理将收件域名的 `/api/submissions` 转发到本机服务，保留路径、Origin、Content-Length，允许 OPTIONS 和 POST。请求体上限需覆盖 100 MiB 文件和表单开销，例如设为 101 MiB。建议仅通过内网或 SSH 隧道访问管理员页与 GET 接口。也可在受限的 HTTPS 管理域名代理 `/admin/` 与 `/api/submissions` 及其子路径，转发 Authorization。管理页和读取接口需同源。
 4. 在 GitHub 仓库的 Settings → Secrets and variables → Actions → Variables 中添加公开变量 `VITE_SUBMISSIONS_URL`，值为 `https://inbox.example.org/api/submissions`。重新运行 [Pages 发布工作流](../.github/workflows/pages.yml)。自建静态站点可在执行 `npm run build` 时设置同名变量。单文件版始终离线。
 5. 发布前用非敏感测试文件走一次完整流程，确认回执编号与后台一致，导入后位置正确。管理员密钥只在管理页当前会话使用，退出后需要重新输入。

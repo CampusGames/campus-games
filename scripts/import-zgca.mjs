@@ -1,3 +1,4 @@
+import { workSource } from './sources.mjs'
 import { resolve } from 'node:path'
 import { cpSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 const base = resolve(process.argv[2] || '.local/upstream')
@@ -48,5 +49,5 @@ writeFileSync(
       .replace('of paths)', 'of near(paths,x,z))'),
 )
 writeFileSync(dest + '/scene.js', "export {createScene} from '../adapter.js'\n")
-const map = JSON.parse(readFileSync('src/maps/zgca/map.json', 'utf8'))
+const map = JSON.parse(readFileSync(workSource('map', 'zgca') + '/map.json', 'utf8'))
 console.log('已接入' + map.name + '，共 ' + map.places.length + ' 个地标。')

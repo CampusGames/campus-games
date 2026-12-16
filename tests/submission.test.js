@@ -1,3 +1,4 @@
+import { workSource } from '../scripts/sources.mjs'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { once } from 'node:events'
@@ -11,8 +12,8 @@ import { focus, orbitPose } from '../src/core/camera.js'
 import { exportReview, importReview } from '../src/core/review.js'
 import { checkFiles, maxBytes, submission } from '../src/core/submission.js'
 
-const map = JSON.parse(await readFile('src/maps/zgca/map.json', 'utf8'))
-const image = await readFile('src/maps/zgca/gate.webp')
+const map = JSON.parse(await readFile(workSource('map', 'zgca') + '/map.json', 'utf8'))
+const image = await readFile(workSource('map', 'zgca') + '/gate.webp')
 const site = 'https://campusgames.github.io'
 const point = [132.668, 1.507, -131.549]
 const note = {

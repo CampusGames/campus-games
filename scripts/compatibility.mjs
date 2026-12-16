@@ -1,7 +1,8 @@
-import { existsSync, readdirSync } from 'node:fs'
+import { existsSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { engine, json, readPackages } from './content-lib.mjs'
+import { sources } from './sources.mjs'
 import { checkGame, incompatible } from '../src/core/games.js'
 
 // Use the same decision as the lobby. Passing the manifest check still needs a playtest.
@@ -21,23 +22,24 @@ function report(maps, modes) {
 
 export function directoryReport(root) {
   function manifests(kind) {
-    const dir = join(root, 'src', kind + 's')
-    return readdirSync(dir, { withFileTypes: true })
-      .filter((e) => e.isDirectory())
-      .flatMap(({ name }) => {
-        const src = join(dir, name)
-        const data = json(join(src, kind + '.json'))
-        if (kind === 'mode') return [checkGame(data, name)]
-        return ['scene.js', 'model.glb'].some((f) => existsSync(join(src, f))) ? [data] : []
-      })
+    return sources(kind, root).flatMap(({ id: name, src }) => {
+      const data = json(join(src, kind + '.json'))
+      if (kind === 'mode') return [checkGame(data, name)]
+      return ['scene.js', 'model.glb'].some((f) => existsSync(join(src, f))) ? [data] : []
+    })
   }
   return report(manifests('map'), manifests('mode'))
 }
 
 if (resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const paths = process.argv.slice(2)
-  if (!paths.length) directoryReport(engine)
-  else {
+  if (!paths.length) {
+    if (process.env.npm_lifecycle_event !== 'check:content') {
+      const { sync } = await import('./sync-content.mjs')
+      sync()
+    }
+    directoryReport(engine)
+  } else {
     const items = readPackages(paths)
     const select = (kind) =>
       items
