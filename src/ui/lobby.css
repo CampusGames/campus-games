@@ -52,24 +52,12 @@
   backdrop-filter: blur(12px);
 }
 .hall-logo {
-  font:
-    40px/1 Display,
-    sans-serif;
-  letter-spacing: -1.5px;
   gap: 10px;
+  white-space: nowrap;
 }
-.hall-logo svg {
-  width: 40px;
-  height: 40px;
-}
-.hall-logo path:nth-child(1) {
-  fill: #fff;
-}
-.hall-logo path:nth-child(2) {
-  fill: var(--sun);
-}
-.hall-logo path:nth-child(3) {
-  fill: #151a33;
+.hall-logo img {
+  width: 44px;
+  aspect-ratio: 1;
 }
 .hall-tabs {
   align-self: stretch;
@@ -288,15 +276,13 @@
     margin: 8px 0 12px;
   }
   .hall-logo {
-    font-size: 27px;
-    gap: 4px;
+    gap: 6px;
   }
-  .hall-logo svg {
-    width: 26px;
-    height: 26px;
+  .hall-logo img {
+    width: 30px;
   }
   .hall-bar {
-    gap: 14px;
+    gap: 6px;
     min-height: 64px;
     justify-content: space-between;
     padding: 0 14px;
@@ -370,10 +356,10 @@ body[data-screen='royale'] #viewport {
 }
 .hall-logo small {
   font:
-    12px/1.2 Display,
+    13px/1.2 Display,
     sans-serif;
   display: block;
-  letter-spacing: 1.35px;
+  letter-spacing: 1.85px;
   margin-top: 2px;
 }
 @media (max-width: 760px) {
@@ -381,24 +367,14 @@ body[data-screen='royale'] #viewport {
     font-size: 15px;
   }
   .hall-logo small {
-    font-size: 8px;
-    letter-spacing: 0.8px;
-  }
-  .hall-logo svg {
-    width: 22px;
-    height: 22px;
-  }
-  .hall-bar {
-    gap: 6px;
+    font-size: 9px;
+    letter-spacing: 1.1px;
   }
   .hall-tabs {
     gap: 11px;
   }
 }
 @media (max-width: 380px) {
-  .hall-logo svg {
-    display: none;
-  }
   #lobby .hall-tabs button {
     font-size: 13px;
   }

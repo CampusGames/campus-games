@@ -66,6 +66,17 @@ try {
   await page.goto(url)
   await page.waitForSelector('#launch')
   assert.equal(await page.title(), '校园游戏 · Campus Games')
+  await page.evaluate(async () => {
+    // A standalone copy must also load its tab icon without a sibling assets directory.
+    const favicon = new Image()
+    favicon.src = document.querySelector('link[rel="icon"]').href
+    const logos = [
+      favicon,
+      document.querySelector('.hall-logo img'),
+      document.querySelector('#brand img'),
+    ]
+    await Promise.all(logos.map((image) => image.decode()))
+  })
   const cards = await page
     .locator('[data-school]')
     .evaluateAll((els) => els.map((el) => el.dataset.school))

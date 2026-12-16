@@ -13,20 +13,13 @@
         location.replace(entry + location.search + location.hash)
       }
     </script>
-    <link
-      rel="icon"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill='%232565eb' d='M20 0 40 10 20 20 0 10ZM0 15l20 10 20-10v6L20 31 0 21Zm0 11 20 10 20-10v5L20 41 0 31Z'/%3E%3C/svg%3E"
-    />
+    <link rel="icon" type="image/svg+xml" href="./src/assets/campus-games.svg?inline" />
   </head>
   <body>
     <section id="lobby" hidden aria-label="游戏大厅"></section>
     <header>
       <button id="brand" title="返回首页" aria-label="校园游戏首页">
-        <svg viewBox="0 0 40 40">
-          <path fill="#408bff" d="M20 1 39 11 20 21 1 11Z" />
-          <path fill="#1452e5" d="M1 16 20 26 39 16V22L20 32 1 22ZM1 26 20 36 39 26V31L20 41 1 31Z" />
-          <path fill="white" d="m20 6 9 5-9 5-9-5Z" /></svg
-        >校园游戏
+        <img src="./src/assets/campus-games.svg" alt="" />校园游戏
       </button>
       <div class="divider"></div>
       <button id="school" title="切换校园" aria-haspopup="dialog">

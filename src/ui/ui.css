@@ -136,9 +136,9 @@ header button {
   background: none;
   padding-right: 2px;
 }
-#brand svg {
+#brand img {
   width: 35px;
-  height: 35px;
+  aspect-ratio: 1;
 }
 .divider {
   background: var(--line);
@@ -979,9 +979,8 @@ textarea {
     gap: 0;
     min-width: 25px;
   }
-  #brand svg {
+  #brand img {
     width: 28px;
-    height: 29px;
   }
   header {
     padding-inline: 12px;
@@ -1209,7 +1208,7 @@ nav button {
     padding: 0;
     min-width: 24px;
   }
-  #brand svg {
+  #brand img {
     width: 24px;
   }
   #school {

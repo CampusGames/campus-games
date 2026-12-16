@@ -1,4 +1,4 @@
-# Campus Games
+# <img src="src/assets/campus-games.svg" width="40" align="middle" alt="" /> Campus Games
 
 [**Play online**](https://campusgames.github.io/campus-games/) · [简体中文](README.md) · [Map format](docs/maps.md) · [Contributing](CONTRIBUTING.md) · [Credits and licenses](NOTICE.md)
 

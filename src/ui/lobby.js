@@ -38,7 +38,7 @@ export function lobby(maps, launch, dialog) {
   let school = maps[0],
     mode = 'royale'
   root.innerHTML = `<div class="hall-bar">
-    <div class="hall-logo">${$('#brand svg').outerHTML}<span>校园游戏<small>CAMPUS GAMES</small></span></div>
+    <div class="hall-logo">${$('#brand img').outerHTML}<span>校园游戏<small>CAMPUS GAMES</small></span></div>
     <div class="hall-tabs" aria-label="选择模式">${Object.entries(choices)
       .map(([code, m]) => `<button data-game="${code}">${icon(m.icon)}${m.name}</button>`)
       .join('')}</div>

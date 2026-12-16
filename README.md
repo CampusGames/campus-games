@@ -1,4 +1,4 @@
-# 校园游戏 · Campus Games
+# <img src="src/assets/campus-games.svg" width="40" align="middle" alt="" /> 校园游戏 · Campus Games
 
 [**在线试玩**](https://campusgames.github.io/campus-games/) · [English](README.en.md) · [制作地图](docs/maps.md) · [贡献指南](CONTRIBUTING.md) · [来源与许可](NOTICE.md)
 
