@@ -10,7 +10,7 @@ import * as grandStair from './local/src/grandStair.js'
 import * as walking from './local/src/walking.js'
 import * as viewerGeometry from './local/src/viewerGeometry.js'
 
-export const createScene = bindCampus({
+const createCampus = bindCampus({
   light,
   geometry,
   site,
@@ -22,3 +22,11 @@ export const createScene = bindCampus({
   walking,
   viewerGeometry,
 })
+
+// Optional, private additions live outside the directory refreshed by the upstream importer.
+const interiors = import.meta.glob('./local/interior.js', { eager: true })
+export async function createScene(map, progress) {
+  const terrain = await createCampus(map, progress)
+  for (const addition of Object.values(interiors)) addition.install(terrain)
+  return terrain
+}

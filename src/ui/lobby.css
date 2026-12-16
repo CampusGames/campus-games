@@ -61,6 +61,9 @@
 }
 .hall-tabs {
   align-self: stretch;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: thin;
   gap: clamp(18px, 2.6vw, 55px);
 }
 #lobby .hall-tabs button {
@@ -335,13 +338,10 @@
     font-size: 18px;
   }
 }
-body[data-screen='lobby'] > header,
-body[data-screen='lobby'] #viewport,
-body[data-screen='royale'] > header,
-body[data-screen='royale'] #viewport > :not(#loader, #canvas) {
+body[data-playing] #viewport > :not(#loader, #canvas) {
   display: none;
 }
-body[data-screen='royale'] #viewport {
+body[data-playing] #viewport {
   inset: 0;
 }
 #hall-info {
@@ -377,5 +377,31 @@ body[data-screen='royale'] #viewport {
 @media (max-width: 380px) {
   #lobby .hall-tabs button {
     font-size: 13px;
+  }
+}
+#lobby #community {
+  min-height: 32px;
+  padding-inline: 12px;
+  border: 1px solid #ffffff66;
+  background: #0c142777;
+}
+#lobby #community:hover {
+  color: var(--sun);
+  border-color: currentColor;
+}
+#catalog {
+  overflow-wrap: anywhere;
+}
+#catalog article h3 {
+  margin: 0 0 6px;
+}
+#catalog article a {
+  color: #184abb;
+  text-decoration: underline;
+}
+@media (max-height: 570px) and (orientation: landscape) {
+  .hall-foot:has(#community:not([hidden])) {
+    display: flex;
+    padding-block: 4px;
   }
 }

@@ -45,6 +45,15 @@ export async function createScene(map, progress = () => {}) {
     if (id === 1389860246 || (id >= 1389536025 && id <= 1389536027)) continue
     polygon(rings)
   }
+  ctx.globalCompositeOperation = 'source-over'
+  ctx.lineWidth = 0.9
+  for (const line of data.hedges) {
+    ctx.beginPath()
+    ctx.moveTo(...line[0])
+    for (const p of line.slice(1)) ctx.lineTo(...p)
+    ctx.stroke()
+  }
+  for (const [x, z] of data.lamps) ctx.fillRect(x - 0.36, z - 0.36, 0.72, 0.72)
   for (const [x, z] of data.trees) ctx.fillRect(x - 0.42, z - 0.42, 0.84, 0.84)
   const pixels = ctx.getImageData(0, 0, size, size).data
   const mask = new Uint8Array(size * size)
@@ -61,6 +70,7 @@ export async function createScene(map, progress = () => {}) {
     walk,
     update,
     far: 9500,
+    fogScale: 0.72,
     attribution: { label: '© OpenStreetMap contributors', sources, dataURL },
   }
 }

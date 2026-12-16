@@ -69,7 +69,8 @@ button:hover {
   background-color: #f0f4fb;
   color: var(--blue);
 }
-button:active {
+/* Map labels use transform to anchor the button above its pin. */
+button:not(.label):active {
   transform: scale(0.966);
 }
 button:focus-visible,
@@ -101,6 +102,9 @@ dialog {
 }
 header,
 header .right,
+.quick-actions,
+.campus-heading,
+.explore-mode,
 nav,
 .aside-head,
 .line,
@@ -115,12 +119,46 @@ header {
   position: relative;
   z-index: 6;
   background: #fff;
-  gap: 17px;
+  gap: 10px;
   box-shadow: 0 1px 6px #23395813;
 }
 header .right {
   margin-left: auto;
-  gap: 5px;
+  gap: 10px;
+}
+header .right button {
+  padding: 0 17px;
+  font-weight: 600;
+}
+.quick-actions {
+  gap: 3px;
+}
+.quick-actions::before {
+  content: '';
+  height: 22px;
+  width: 1px;
+  margin: 0 6px;
+  background: var(--line);
+}
+#layers {
+  border: 1px solid #dce4ee;
+  padding-right: 12px;
+}
+#layers[aria-expanded='true'] {
+  background: var(--soft);
+  border-color: #b7d0ff;
+  color: var(--blue);
+}
+#layers .down {
+  width: 15px;
+  transition: transform 0.16s;
+}
+#layers[aria-expanded='true'] .down,
+#view-options[open] .down {
+  transform: rotate(180deg);
+}
+#contribute[aria-expanded='true'] {
+  background: #144fc0;
 }
 header button {
   height: 38px;
@@ -140,32 +178,47 @@ header button {
   width: 35px;
   aspect-ratio: 1;
 }
+.campus-heading {
+  min-width: 0;
+  gap: 14px;
+}
+.explore-mode {
+  gap: 5px;
+  padding: 0 9px;
+  border-radius: 6px;
+  background: var(--soft);
+  color: #1758c7;
+  font-weight: 650;
+  line-height: 28px;
+  white-space: nowrap;
+}
+.explore-mode .icon {
+  width: 16px;
+  height: 16px;
+}
 .divider {
   background: var(--line);
   width: 1px;
   height: 24px;
 }
-.right .divider {
-  margin: 0 9px;
-}
 #school {
+  min-width: 0;
+  flex-shrink: 1;
   font-weight: 650;
   padding: 0 9px;
   font-size: 17px;
-  gap: 12px;
+  gap: 8px;
   margin-left: -7px;
+}
+#school span {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 #school .icon {
   width: 16px;
   color: #637288;
   stroke-width: 2.3;
 }
-#layers,
-#notes,
-#add {
-  padding: 0 13px;
-}
-#notes b,
 #count {
   font: 600 12px/20px sans-serif;
   background: #edf1f7;
@@ -174,10 +227,6 @@ header button {
   padding: 0 6px;
   text-align: center;
   border-radius: 7px;
-}
-#notes b {
-  background: #e2eeff;
-  color: var(--blue);
 }
 .blue,
 nav [aria-pressed='true'] {
@@ -343,8 +392,7 @@ dialog {
   font-weight: 550;
 }
 .place.active,
-.chosen,
-header .opened {
+.chosen {
   background: #e9f2ff;
   color: var(--blue);
 }
@@ -437,8 +485,7 @@ nav button {
   font-size: 14px;
 }
 #hint,
-#message,
-#placement {
+#message {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -466,8 +513,7 @@ nav button {
   background: #ffffff50;
   margin: 0 2px;
 }
-#message,
-#placement {
+#message {
   position: absolute;
   z-index: 5;
   left: 50%;
@@ -476,8 +522,56 @@ nav button {
   font-size: 14px;
   padding: 12px 18px;
 }
-#placement button {
-  color: #9fc7ff;
+#placement {
+  display: flex;
+  align-items: center;
+  position: absolute;
+  z-index: 5;
+  top: var(--space);
+  left: 50%;
+  transform: translateX(-50%);
+  gap: 12px;
+  width: max-content;
+  max-width: calc(100% - 2 * var(--space));
+  padding: 12px 12px 12px 16px;
+}
+#placement > .pin {
+  width: 36px;
+  height: 36px;
+  padding: 8px;
+  border-radius: 50%;
+  color: var(--blue);
+  background: var(--soft);
+}
+#placement strong {
+  font-size: 15px;
+}
+#placement p {
+  margin-top: 2px;
+  font-size: 12px;
+}
+#local-tools {
+  min-height: 32px;
+  padding-inline: 8px;
+  color: #476183;
+  background: #f0f4fa;
+  font-size: 12px;
+}
+#cancel-placement {
+  width: 32px;
+  height: 32px;
+  color: var(--muted);
+}
+#placement button:hover {
+  background: var(--soft);
+  color: var(--blue);
+}
+.placing :is(#landmarks, #unfold, #door, #hint),
+#popup:not([hidden]) ~ #rail {
+  display: none;
+}
+.placing #message {
+  top: 112px;
 }
 #rail {
   position: absolute;
@@ -759,6 +853,9 @@ hr {
   gap: 8px;
   justify-content: center;
 }
+#loading-actions:empty {
+  display: none;
+}
 #loading-actions button {
   background: var(--soft);
   color: var(--blue);
@@ -957,15 +1054,16 @@ textarea {
     bottom: 37px;
   }
   header .right {
+    gap: 6px;
+  }
+  header .right button {
+    padding-inline: 10px;
+  }
+  .quick-actions {
     gap: 0;
   }
-  #notes span,
-  #layers span {
-    display: none;
-  }
-  #layers,
-  #notes {
-    padding: 0 9px;
+  .quick-actions::before {
+    margin: 0 4px;
   }
 }
 @media (max-width: 780px), (max-height: 560px) {
@@ -986,10 +1084,11 @@ textarea {
     padding-inline: 12px;
     gap: 8px;
   }
-  header .divider,
-  #full,
-  #photo {
+  header .divider {
     display: none;
+  }
+  .campus-heading {
+    gap: 10px;
   }
   #school {
     margin: 0;
@@ -1000,22 +1099,24 @@ textarea {
   #school .icon {
     width: 14px;
   }
-  #add span,
-  #notes b,
   #coords,
   #hint {
     display: none;
   }
-  #add,
-  #layers,
-  #notes,
-  #help {
-    padding: 0;
-    height: 32px;
-    min-width: 32px;
+  header .right button {
+    height: 36px;
+    padding-inline: 11px;
+    gap: 5px;
   }
-  #add {
-    margin-inline: 3px;
+  header .right .icon {
+    width: 17px;
+  }
+  .quick-actions button {
+    min-width: 36px;
+    height: 36px;
+  }
+  #layers .down {
+    display: none;
   }
   #rail {
     bottom: calc(var(--mini) + 103px);
@@ -1062,10 +1163,12 @@ textarea {
     padding: 10px;
     font-size: 13px;
   }
+  #unfold:has(+ #popup:not([hidden])) {
+    display: none;
+  }
   #list {
     max-height: 52vh;
   }
-  #placement,
   #message {
     top: 61px;
     font-size: 12px;
@@ -1130,10 +1233,64 @@ textarea {
   }
 }
 
-#editor {
-  padding: 0 12px;
+#editor,
+#view-options summary {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  justify-content: flex-start;
+  cursor: pointer;
+  list-style: none;
+  min-height: 34px;
+  padding-inline: 3px;
+  font-size: 14px;
+  font-weight: 550;
+}
+#view-options summary::-webkit-details-marker {
+  display: none;
+}
+#view-options summary .icon,
+#editor .icon {
+  width: 17px;
+  color: var(--muted);
+}
+#editor .right,
+#view-options .down {
+  margin-left: auto;
+}
+#view-options summary:hover {
+  color: var(--blue);
+}
+#popup > :not(.scroll) {
+  flex-shrink: 0;
+}
+#records {
+  min-height: 100px;
+}
+#popup:not(:has([data-key='collision']:checked)) .collision-tip {
+  display: none;
+}
+
+#door:disabled {
+  opacity: 1;
+  cursor: default;
+}
+.action-choices {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+.action-choices button {
+  font-size: 18px;
+  border: 1px solid var(--line);
+  height: 52px;
+}
+.action-choices button:is(:hover, :focus-visible) {
+  background: var(--blue);
+  color: white;
 }
 #door {
+  white-space: nowrap;
   position: absolute;
   left: 50%;
   bottom: 172px;
@@ -1170,39 +1327,79 @@ input[type='color'] {
 nav button {
   transition: transform 0.16s;
 }
-@media (max-width: 1100px) {
-  #editor span {
+@media (max-width: 590px) {
+  #placement {
+    gap: 6px;
+    padding: 10px 6px 10px 12px;
+  }
+  #placement > .pin {
     display: none;
   }
-  #editor {
-    padding: 0 8px;
+  #placement strong {
+    font-size: 14px;
   }
-}
-@media (max-width: 780px) {
-  #editor {
+  #placement p {
+    line-height: 1.4;
+  }
+  #brand img {
+    width: 32px;
+  }
+  .campus-heading {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+  }
+  .explore-mode {
+    background: none;
     padding: 0;
-    min-width: 32px;
-    height: 32px;
+    font-size: 12px;
+    line-height: 16px;
+    gap: 4px;
   }
-}
-@media (max-width: 395px) {
-  header {
-    padding: 0 8px;
-    gap: 5px;
+  .explore-mode .icon {
+    width: 14px;
+    height: 14px;
   }
-}
-@media (max-width: 339px) {
-  #school span {
-    max-width: 106px;
-    text-overflow: ellipsis;
-    overflow: hidden;
+  #school {
+    max-width: 100%;
+    height: 28px;
   }
 }
 
-@media (max-width: 410px) {
+@media (max-width: 480px) {
   header {
     gap: 4px;
     padding: 0 6px;
+  }
+  header .right {
+    gap: 4px;
+  }
+  header .right .icon {
+    display: none;
+  }
+  header .right button,
+  #layers {
+    padding-inline: clamp(7px, 2.5vw, 11px);
+  }
+  .quick-actions::before {
+    margin: 0 2px;
+  }
+  .quick-actions button {
+    min-width: clamp(28px, 8.5vw, 36px);
+  }
+  #brand img {
+    width: 28px;
+  }
+}
+@media (max-width: 374px) {
+  header {
+    gap: 3px;
+    padding: 0 4px;
+  }
+  header .right button,
+  #layers {
+    padding-inline: 6px;
+    font-size: 13px;
   }
   #brand {
     padding: 0;
@@ -1212,16 +1409,6 @@ nav button {
     width: 24px;
   }
   #school {
-    min-width: 0;
-    flex-shrink: 1;
-  }
-  #school span {
-    min-width: 0;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  header .divider {
-    display: none;
+    font-size: 13px;
   }
 }

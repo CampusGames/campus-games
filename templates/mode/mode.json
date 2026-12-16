@@ -1,0 +1,18 @@
+{
+  "id": "treasure-hunt",
+  "apiVersion": 1,
+  "order": 100,
+  "name": "校园寻宝",
+  "english": "CAMPUS HUNT",
+  "icon": "trophy",
+  "start": "开始寻宝",
+  "detail": "观察校园实景，认出镜头中的地标",
+  "intro": "每轮镜头会来到一个校园地标。选出它的名字，答错可以继续尝试。集齐本局全部地标即可通关。",
+  "keys": [
+    ["选择地标", "点击下方选项"],
+    ["返回大厅", "左上角"]
+  ],
+  "loading": "正在挑选校园地标",
+  "requires": { "minPlaces": 2 },
+  "settings": { "rounds": 3 }
+}

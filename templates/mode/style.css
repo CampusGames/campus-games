@@ -1,0 +1,45 @@
+.campus-hunt {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 20px;
+  padding: clamp(12px, 3vw, 38px);
+  background: linear-gradient(#08162a85, transparent 28%, transparent 55%, #071528df);
+  overflow: auto;
+  color: white;
+}
+.campus-hunt div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.campus-hunt section {
+  text-align: center;
+}
+.campus-hunt b {
+  font-size: clamp(18px, 3vw, 30px);
+  text-shadow: 0 1px 8px #0c182c;
+}
+.campus-hunt section div {
+  flex-wrap: wrap;
+  justify-content: center;
+  margin: 18px 0;
+}
+.campus-hunt button {
+  min-height: 42px;
+  padding: 8px 16px;
+  color: #12203a;
+  background: white;
+  white-space: normal;
+}
+.campus-hunt > div button {
+  color: white;
+  background: #0f1b35cc;
+}
+.campus-hunt button:enabled:hover {
+  background: #ffce32;
+  color: #12203a;
+}

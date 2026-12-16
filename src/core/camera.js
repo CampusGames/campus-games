@@ -189,6 +189,12 @@ export function navigate(map, terrain) {
   }
   return {
     pose,
+    // A moving support lifts both the eye and the landing point during a jump.
+    carry(dy) {
+      if (pose.mode !== 'walk') return
+      pose.y += dy
+      if (air) air.floor += dy
+    },
     get floor() {
       return air?.floor ?? pose.y - eye
     },

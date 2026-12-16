@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>地图资料收件箱 · 校园游戏</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        background: #f2f6fc;
+        color: #182437;
+        font:
+          15px/1.6 'PingFang SC',
+          'Microsoft Yahei',
+          sans-serif;
+        margin: 0;
+      }
+      main {
+        margin: auto;
+        max-width: 850px;
+        padding: clamp(20px, 6vw, 56px) 18px;
+      }
+      h1 {
+        font-size: 26px;
+        margin: 0 0 18px;
+      }
+      h2 {
+        margin: 0;
+        font-size: 18px;
+      }
+      small,
+      #status {
+        color: #526481;
+      }
+      form,
+      header {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      input,
+      button {
+        background: white;
+        color: inherit;
+        border: 1px solid #ced9e9;
+        border-radius: 9px;
+        font: inherit;
+        padding: 8px 14px;
+      }
+      input {
+        min-width: 150px;
+        flex: auto;
+      }
+      button {
+        cursor: pointer;
+        font-weight: 600;
+      }
+      button[type='submit'],
+      article button {
+        background: #2167ed;
+        color: white;
+        border-color: #2167ed;
+      }
+      button:disabled {
+        opacity: 0.5;
+      }
+      article {
+        border: 1px solid #dce4f0;
+        border-radius: 14px;
+        background: white;
+        margin: 14px 0;
+        padding: 20px;
+        overflow-wrap: anywhere;
+      }
+      article p {
+        white-space: pre-wrap;
+      }
+      header {
+        justify-content: space-between;
+        color: #1758c7;
+        margin-bottom: 8px;
+        font-weight: 600;
+      }
+      small {
+        display: block;
+        margin-top: 5px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>地图资料收件箱</h1>
+      <form>
+        <input
+          type="password"
+          placeholder="管理员密钥"
+          aria-label="管理员密钥"
+          required
+          autocomplete="off"
+        />
+        <button type="submit">查看资料</button><button type="button" hidden>退出</button>
+      </form>
+      <p id="status" role="status">仅供地图维护者使用。请在隔离环境检查文件，勿公开原始资料。</p>
+      <section></section>
+    </main>
+    <script>
+      const form = document.querySelector('form')
+      const [password, login, logout] = form.elements
+      const statusText = document.querySelector('#status')
+      const list = document.querySelector('section')
+      let token
+      async function request(path) {
+        const response = await fetch('/api/submissions' + path, {
+          headers: { Authorization: 'Bearer ' + token },
+        })
+        if (!response.ok) throw Error(response.status === 401 ? '管理员密钥无效' : '读取失败，请重试')
+        return response
+      }
+      function show(entry) {
+        const { id, campus, variant, createdAt, note, files } = entry
+        const card = document.createElement('article')
+        card.innerHTML =
+          '<header><span></span><button>下载 ZIP</button></header><h2></h2><p></p><small></small><small></small>'
+        const [header, title, body, info, receipt] = card.children
+        header.firstChild.textContent =
+          campus + ' · ' + (variant === 'local' ? '本机模型' : '公开模型') + ' · ' + note.category
+        title.textContent = note.area
+        body.textContent = note.text
+        const mb = files.reduce((total, file) => total + file.size, 0) / 1024 / 1024
+        info.textContent =
+          files.length +
+          ' 个附件 · ' +
+          mb.toFixed(2) +
+          ' MB　' +
+          note.point.map((v, i) => 'XYZ'[i] + ' ' + v.toFixed(2)).join('  ') +
+          ' m'
+        receipt.textContent = new Date(createdAt).toLocaleString() + ' · ' + id
+        const button = header.lastChild
+        button.onclick = async () => {
+          button.disabled = true
+          button.textContent = '下载中…'
+          try {
+            const response = await request('/' + id + '.zip')
+            const link = document.createElement('a')
+            link.href = URL.createObjectURL(await response.blob())
+            link.download = entry.map + '-' + id + '.zip'
+            link.click()
+            setTimeout(() => URL.revokeObjectURL(link.href), 30000)
+            button.textContent = '再次下载'
+          } catch {
+            button.textContent = '重试下载'
+          } finally {
+            button.disabled = false
+          }
+        }
+        list.append(card)
+      }
+      logout.onclick = () => {
+        token = ''
+        list.replaceChildren()
+        password.hidden = password.disabled = false
+        password.value = ''
+        login.textContent = '查看资料'
+        logout.hidden = true
+        statusText.textContent = '已退出'
+      }
+      form.onsubmit = async (event) => {
+        event.preventDefault()
+        login.disabled = logout.disabled = true
+        token = password.value || token
+        try {
+          const entries = await (await request('')).json()
+          password.value = ''
+          password.hidden = password.disabled = true
+          login.textContent = '刷新'
+          logout.hidden = false
+          list.replaceChildren()
+          statusText.textContent =
+            '共 ' +
+            entries.length +
+            ' 份资料 · 解压后，在同版校园的「修改 → 本机工具」中导入 review.json 即可回到视点。'
+          entries.forEach(show)
+        } catch (err) {
+          logout.onclick()
+          statusText.textContent = err.message
+        } finally {
+          login.disabled = logout.disabled = false
+        }
+      }
+    </script>
+  </body>
+</html>

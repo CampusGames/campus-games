@@ -1,4 +1,5 @@
 import { $ } from './icons.js'
+import { gameHash } from '../core/games.js'
 
 function action(label, run) {
   const btn = document.createElement('button')
@@ -11,8 +12,7 @@ function action(label, run) {
 
 function go(map) {
   // Changing just the hash would leave the unfinished scene running.
-  const prefix = document.body.dataset.screen === 'royale' ? '#royale/' : '#'
-  history.replaceState(null, '', prefix + map.id)
+  history.replaceState(null, '', gameHash(document.body.dataset.screen, map.id))
   location.reload()
 }
 
@@ -28,10 +28,6 @@ export function loading(map, maps) {
   screen.hidden = spinner.hidden = false
   title.textContent = '正在加载' + map.name
   actions.replaceChildren()
-  function options() {
-    for (const other of maps) if (other.id !== map.id) action('打开' + other.name, () => go(other))
-  }
-  options()
   const timeout = setTimeout(() => {
     if (!screen.hidden) action('重新加载', () => go(map))
   }, 25000)
@@ -55,7 +51,9 @@ export function loading(map, maps) {
       actions.replaceChildren()
       action('重新加载', () => go(map)).id = 'retry'
       if (map.picture('overview')) action('看校园平面图', () => preview(map, maps))
-      if (error.name !== 'NotSupportedError') options()
+      if (error.name !== 'NotSupportedError') {
+        for (const other of maps) if (other.id !== map.id) action('打开' + other.name, () => go(other))
+      }
       action('返回首页', () => {
         history.replaceState(null, '', '#')
         location.reload()

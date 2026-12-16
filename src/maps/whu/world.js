@@ -1,35 +1,17 @@
-import { canopy, canopyTexture, surface as standardSurface, sunVector } from '../../view/standard.js'
+import { surface as standardSurface, sunVector } from '../../view/standard.js'
 import * as T from 'three'
 import { architecture } from './architecture.js'
 import { clearOfEntrance } from './forecourts.js'
-import { generator, TAU } from './geometry'
+import { vegetation } from './grove.js'
+import { X, Z, terrainHeight, gradeStreets } from './grade.js'
+import { streetscape } from './streets.js'
+import terrainURL from './heights.bin?url'
+import dataURL from './campus.json?url'
+import surfaceURL from './surface.webp'
 
-export const clamp = T.MathUtils.clamp
-export function terrainHeight(grid) {
-  return (x, z) => {
-    const u = clamp((x + 1500) / 4, 0, 799.99),
-      v = clamp((z + 1100) / 4, 0, 799.99)
-    const i = Math.floor(u) + Math.floor(v) * 801,
-      fx = u % 1,
-      fz = v % 1
-    return (
-      ((1 - fz) * ((1 - fx) * grid[i] + fx * grid[i + 1]) +
-        fz * ((1 - fx) * grid[i + 801] + fx * grid[i + 802])) *
-      0.01
-    )
-  }
-}
+export { dataURL }
+
 function landscape(scene, data, ground, tex) {
-  const axis = (from, to) => {
-    const a = [from - 4000, from - 300]
-    for (let x = from; x < to; ) {
-      a.push(x)
-      x += Math.abs(x) < 360 ? 4 : Math.abs(x) < 1200 ? 8 : 16
-    }
-    return [...a, to, to + 300, to + 4000]
-  }
-  const X = axis(-1500, 1700),
-    Z = axis(-1100, 2100)
   const p = [],
     uv = [],
     c = [],
@@ -117,93 +99,6 @@ function landscape(scene, data, ground, tex) {
     scene.add(lake)
   }
 }
-function vegetation(scene, data, ground) {
-  const rand = generator(9651),
-    patches = new Map(),
-    dummy = new T.Object3D()
-  function distant(pine) {
-    const g = pine
-      ? new T.ConeGeometry(1, 2.6, 5).translate(0, 2, 0)
-      : new T.IcosahedronGeometry(1, 0).translate(0, 1.95, 0)
-    const color = new Float32Array(g.attributes.position.count * 3).fill(0.72)
-    g.setAttribute('color', new T.BufferAttribute(color, 3))
-    return g
-  }
-  const high = [canopy(false), canopy(false), canopy(true)]
-  const low = [distant(false), distant(true), distant(false)]
-  const distantMat = new T.MeshLambertMaterial({ vertexColors: true })
-  const leaves = new T.MeshLambertMaterial({
-    vertexColors: true,
-    side: T.DoubleSide,
-    map: canopyTexture(),
-    alphaTest: 0.43,
-    alphaToCoverage: true,
-  })
-  leaves.onBeforeCompile = (shader) => {
-    shader.vertexShader =
-      'varying vec3 leaf;\n' +
-      shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nleaf=position;')
-    shader.fragmentShader =
-      'varying vec3 leaf;\n' +
-      shader.fragmentShader.replace(
-        '#include <color_fragment>',
-        `
-   #include <color_fragment>
-   vec3 p=leaf*27.;
-   float noise=sin(p.x+sin(p.z*2.1))*cos(p.y*.9+p.z*.8);
-   float speck=sin(p.x*3.7+p.z*2.)*cos(p.y*4.+p.z);
-   float clarity=1.-smoothstep(110.,440.,length(vViewPosition));
-   diffuseColor.rgb*=1.+(.086*noise+.117*speck)*clarity;
-  `,
-      )
-  }
-  const palettes = [
-    ['#659a4a', '#7ca744', '#548941', '#9fb948', '#77a54b', '#568e54'],
-    ['#498757', '#397856', '#5d9456', '#62954d', '#417c50'],
-    ['#347052', '#3d7a53', '#397558', '#538b50'],
-    ['#ffaeca', '#ffd6db', '#ffc1d1', '#ffe4e7', '#ffbdd0', '#ffd5e5'],
-  ]
-  for (const [x, z, r, k] of data.trees) {
-    let key = Math.floor(x / 200) + '_' + Math.floor(z / 200) + '_' + (k === 3 ? 2 : Number(k === 2))
-    if (!patches.has(key)) patches.set(key, [])
-    patches.get(key).push([x, z, r, k])
-  }
-  const batches = []
-  for (const points of patches.values()) {
-    const pine = points[0][3] === 3 ? 2 : Number(points[0][3] === 2)
-    const instances = new T.InstancedMesh(high[pine], leaves, points.length)
-    for (let i = 0; i < points.length; i++) {
-      const [x, z, r, k] = points[i]
-      dummy.position.set(x, ground(x, z) - 0.16, z)
-      dummy.scale.set(r, r * (k === 3 ? 0.81 : 0.85 + rand() * 0.41), r * (0.8 + rand() * 0.29))
-      dummy.rotation.y = rand() * TAU
-      dummy.updateMatrix()
-      instances.setMatrixAt(i, dummy.matrix)
-      const c = new T.Color(palettes[k][Math.floor(rand() * palettes[k].length)])
-      instances.setColorAt(i, c.multiplyScalar(0.93 + rand() * 0.24))
-    }
-    instances.userData.layer = 'trees'
-    instances.computeBoundingSphere()
-    instances.receiveShadow = true
-    scene.add(instances)
-    batches.push({ instances, pine })
-  }
-  return (camera, target, d) => {
-    for (const { instances: m, pine } of batches) {
-      const center = m.boundingSphere.center
-      const distance = center.distanceTo(camera.position)
-      m.visible = scene.userData.showTrees !== false && distance < Math.max(1650, d + 920)
-      const near = distance < Math.min(820, d + 270) && center.distanceTo(target) < (d > 800 ? 305 : 495)
-      m.geometry = (near ? high : low)[pine]
-      m.material = near ? leaves : distantMat
-      m.castShadow = near || distance < d + 580
-    }
-  }
-}
-import terrainURL from './heights.bin?url'
-import dataURL from './campus.json?url'
-import surfaceURL from './surface.webp'
-export { dataURL }
 export async function world(renderer) {
   const [source, grid, surface] = await Promise.all([
     fetch(dataURL).then((r) => r.json()),
@@ -212,7 +107,12 @@ export async function world(renderer) {
       .then((b) => new Int16Array(b)),
     new T.TextureLoader().loadAsync(surfaceURL),
   ])
-  const data = { ...source, trees: source.trees.filter(clearOfEntrance) }
+  const data = {
+    ...source,
+    trees: source.trees.filter(clearOfEntrance),
+    treePits: source.treePits.filter(clearOfEntrance),
+  }
+  gradeStreets(grid, data.streets)
   const ground = terrainHeight(grid)
   const scene = new T.Scene()
 
@@ -225,6 +125,7 @@ export async function world(renderer) {
   sun.shadow.bias = -0.00015
   sun.shadow.normalBias = 0.21
   landscape(scene, data, ground, surface)
+  streetscape(scene, data, ground)
   architecture(scene, data, ground)
   const trees = vegetation(scene, data, ground)
   let shadowSize = 0
@@ -248,7 +149,7 @@ export async function world(renderer) {
       shadowSize = size
       renderer.shadowMap.needsUpdate = true
     }
-    trees(camera, target, dist)
+    trees(camera, dist)
   }
   return { scene, data, ground, update }
 }

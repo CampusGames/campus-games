@@ -10,7 +10,7 @@ export function importReview(map, data) {
   const valid = (n) => Number.isFinite(n) && Math.abs(n) < 20000
   const ids = new Set()
   return data.notes.map((item) => {
-    const { id, point, pose, category, text, done } = item || {}
+    const { id, point, pose, category, text, done, area } = item || {}
     if (
       typeof id !== 'string' ||
       !/^[-\w]{1,64}$/.test(id) ||
@@ -23,6 +23,7 @@ export function importReview(map, data) {
       pose.radius <= 0 ||
       Math.abs(pose.pitch) > 1.58 ||
       !categories.includes(category) ||
+      (area !== undefined && (typeof area !== 'string' || area.length > 80)) ||
       typeof text !== 'string' ||
       !text.trim() ||
       text.length > 800
@@ -34,6 +35,7 @@ export function importReview(map, data) {
       id,
       point,
       category,
+      ...(area?.trim() && { area: area.trim() }),
       text,
       done: !!done,
       pose: { x, y, z, yaw, pitch, radius, mode },

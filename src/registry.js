@@ -21,5 +21,7 @@ export const maps = Object.values(manifests)
       const url = await model()
       return { createScene: (map) => loadGLB(url, map) }
     }
-    return [{ ...map, local, picture, load: scene || loadModel }]
+    const extra = local && localMaps.places[base + 'places.json']
+    const places = extra ? map.places.concat(extra) : map.places
+    return [{ ...map, places, local, picture, load: scene || loadModel }]
   })

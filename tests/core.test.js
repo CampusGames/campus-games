@@ -163,3 +163,22 @@ test('generic model adapter separates walk blockers, canopy and visual geometry'
   assert.equal(root.children[2].userData.layer, 'ground')
   assert.equal(root.children[0].userData.layer, 'trees')
 })
+
+test('walking on a moving floor preserves the view and the landing height', () => {
+  const control = navigate(map, flat)
+  control.jump({ walk: [1, 7, 0.9], walkPitch: -0.2 }, 'walk')
+  const start = { ...control.pose }
+  control.carry(4)
+  assert.deepEqual(control.pose, { ...start, y: eye + 4 })
+  assert.ok(control.startJump())
+  control.stepJump(0.25)
+  control.carry(-2)
+  assert.ok(control.pose.y > eye + 2)
+  assert.ok(Math.abs(control.floor - 2) < 1e-6)
+  control.stepJump(0.4)
+  assert.ok(Math.abs(control.pose.y - eye - 2) < 1e-6)
+  control.change('fly')
+  const before = { ...control.pose }
+  control.carry(5)
+  assert.deepEqual(control.pose, before)
+})

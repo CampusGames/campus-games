@@ -88,7 +88,7 @@ function radar(canvas, map, state) {
   }
 }
 
-export function startMatch(view, home, restart) {
+export function start({ view, home, restart }) {
   const { control, map, camera, terrain } = view
   if (!control.jump(map.places[0], 'walk')) throw Error('未找到可用的起始位置')
   camera.fov = 71

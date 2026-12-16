@@ -1,0 +1,200 @@
+.placing #mini canvas {
+  cursor: crosshair;
+}
+#dialog:has(#materials) {
+  width: min(510px, 94vw);
+  max-height: 94dvh;
+}
+#materials,
+#materials fieldset {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+.pin-summary {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: #f1f6fd;
+  border-radius: 10px;
+  padding: 8px;
+}
+.pin-summary output {
+  display: block;
+  font:
+    12px ui-monospace,
+    monospace;
+  margin-top: 6px;
+  color: #3a547b;
+  user-select: text;
+}
+.pin-preview {
+  position: relative;
+  overflow: hidden;
+  flex: 0 0 108px;
+  height: 74px;
+  border-radius: 7px;
+  background: #d7e7f9;
+}
+.pin-preview img,
+.pin-preview svg {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+}
+.pin-preview svg {
+  transform: translate(-50%, -96%);
+  color: white;
+  fill: #f06127;
+  width: 29px;
+  height: 29px;
+  filter: drop-shadow(0 2px 3px #24364977);
+}
+.material-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 30%;
+  gap: 12px;
+}
+#materials label {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+#materials :is(select, textarea, input[type='text']) {
+  font-size: 14px;
+  min-width: 0;
+  font-weight: 400;
+}
+#materials textarea {
+  min-height: 78px;
+}
+#choose-files {
+  width: 100%;
+  padding: 14px 6px;
+  gap: 14px;
+  color: #1a5dd6;
+  background: #f6f9ff;
+  border: 1px dashed #8bafed;
+  white-space: normal;
+}
+#choose-files:is(:hover, .over) {
+  border-color: var(--blue);
+  background: var(--soft);
+}
+#choose-files svg {
+  width: 24px;
+  height: 24px;
+}
+#attachment-list {
+  max-height: 112px;
+  overflow: auto;
+}
+#attachment-list > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  padding: 3px 0;
+  border-bottom: 1px solid var(--line);
+}
+#attachment-list span:first-child {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  margin-right: auto;
+}
+#attachment-list button {
+  width: 30px;
+  height: 30px;
+}
+#attachment-list svg {
+  width: 16px;
+}
+#materials .consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  color: #43536b;
+  font-weight: 400;
+  line-height: 1.55;
+  cursor: pointer;
+}
+.consent input[type='checkbox'] {
+  flex: none;
+  margin-top: 2px;
+}
+#materials .destination {
+  font-size: 12px;
+  overflow-wrap: anywhere;
+  margin-top: -6px;
+}
+#transfer {
+  color: #1852b9;
+}
+#transfer.error {
+  color: #b13519;
+}
+#materials .actions {
+  margin: 0;
+}
+#materials .actions button {
+  min-height: 42px;
+  font-size: 14px;
+}
+.receipt {
+  text-align: center;
+  padding: 20px 0;
+}
+.receipt strong {
+  display: block;
+  font-size: 20px;
+  margin-block: 8px;
+}
+.receipt svg {
+  width: 48px;
+  height: 48px;
+  padding: 10px;
+  background: #def7ed;
+  color: #107a5a;
+  border-radius: 50%;
+}
+.receipt code {
+  display: block;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  margin: 8px 0;
+  user-select: all;
+}
+#materials .note-state {
+  display: flex;
+  justify-content: space-between;
+}
+@media (max-width: 480px) {
+  #dialog:has(#materials) {
+    padding: 14px;
+  }
+  #materials,
+  #materials fieldset {
+    gap: 11px;
+  }
+  .pin-preview {
+    flex-basis: 21%;
+  }
+  .pin-summary {
+    gap: 8px;
+  }
+  .pin-summary output {
+    font-size: 11px;
+  }
+  .material-fields {
+    grid-template-columns: minmax(0, 1fr) 102px;
+    gap: 8px;
+  }
+  #materials input[type='text'] {
+    padding-inline: 6px;
+  }
+}

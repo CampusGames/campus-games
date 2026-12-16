@@ -1,19 +1,31 @@
 import Ajv from 'ajv'
 import standalone from 'ajv/dist/standalone/index.js'
 import { resolve } from 'node:path'
+import { randomBytes } from 'node:crypto'
 import { defineConfig } from 'vite'
 import { readFileSync, readdirSync, writeFileSync, existsSync } from 'node:fs'
 
+async function localInbox(server) {
+  const { createInbox } = await import('./server/inbox.mjs')
+  const token = randomBytes(24).toString('hex')
+  server.middlewares.use(createInbox({ token }))
+  console.info('本机地图资料收件箱 /admin/　临时管理员密钥 ' + token)
+}
+
 function notices(local) {
-  const dirs = ['public/licenses', 'src/maps/zgca/model']
-  if (local)
-    for (const id of readdirSync('src/maps')) {
-      const dir = 'src/maps/' + id + '/local'
-      if (existsSync(dir)) dirs.push(dir)
+  const dirs = ['public/licenses']
+  for (const root of ['src/maps', 'src/modes']) {
+    for (const item of readdirSync(root, { withFileTypes: true })) {
+      if (!item.isDirectory()) continue
+      const path = root + '/' + item.name
+      dirs.push(path)
+      for (const sub of local ? ['model', 'local'] : ['model']) {
+        if (existsSync(path + '/' + sub)) dirs.push(path + '/' + sub)
+      }
     }
+  }
   return [
     'LICENSE',
-    'src/maps/zgca/CREDITS.md',
     ...dirs.flatMap((dir) =>
       readdirSync(dir)
         .filter((name) => /\.(txt|md)$/.test(name))
@@ -32,6 +44,11 @@ export default defineConfig(({ mode, command }) => {
     base: './',
     resolve: { alias: { '#overlays': resolve(local ? 'src/overlays.js' : 'src/public.js') } },
     plugins: [
+      {
+        name: 'campus-games-local-inbox',
+        configureServer: local ? localInbox : undefined,
+        configurePreviewServer: mode === 'localweb' ? localInbox : undefined,
+      },
       {
         name: 'campus-games-map-validator',
         resolveId(id) {

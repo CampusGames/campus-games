@@ -51,6 +51,9 @@ try {
           cam.up.set(0, 0, -1)
           cam.lookAt(x, 0, z)
           renderer.setSize(768, 768, false)
+          // Re-centre distance-based tree detail and shadows for the whole map.
+          terrain.update?.(1, cam)
+          renderer.shadowMap.needsUpdate = true
           const fog = terrain.scene.fog.density
           terrain.scene.fog.density = 0
           renderer.render(terrain.scene, cam)

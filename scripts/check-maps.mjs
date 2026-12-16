@@ -13,6 +13,14 @@ for (const { name } of entries) {
   if (!validate(map)) throw Error(root + ' ' + JSON.stringify(validate.errors))
   if (name !== map.id) throw Error(root + ' 目录名称与 id 不匹配')
   checkMap(map)
+  if (existsSync(root + '/local/scene.js') && existsSync(root + '/local/places.json')) {
+    const places = read(root + '/local/places.json')
+    if (!Array.isArray(places)) throw Error(root + '/local/places.json 应为地标数组')
+    const local = { ...map, places: map.places.concat(places) }
+    if (!validate(local)) throw Error(root + '/local ' + JSON.stringify(validate.errors))
+    checkMap(local)
+    console.log('✓', map.name, '本机追加', places.length, '个地标')
+  }
   const external = existsSync(root + '/adapter.js')
   const bundled = existsSync(root + '/scene.js') || existsSync(root + '/model.glb')
   // A campus can ship a public scene alongside an optional local override.

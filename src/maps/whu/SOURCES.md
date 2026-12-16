@@ -11,6 +11,26 @@
   https://github.com/tilezen/joerd/blob/master/docs/attribution.md
   Global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey. Global ETOPO1 terrain data, U.S. National Oceanic and Atmospheric Administration.
 
+## 道路与街道外观复核
+
+- 本次从 WHU 初版的 OSM XML 快照重新提取道路、步道、路口、过街点、树木和建筑标签，与原有建筑使用同一局部坐标。© OpenStreetMap contributors，派生数据随 campus.json 按 ODbL 1.0 提供。包含校区周边的连接路段。未将八一路下穿通道作为地面道路。
+  https://www.openstreetmap.org/copyright
+  https://www.openstreetmap.org/way/103938246
+  https://www.openstreetmap.org/way/123838955
+- Esri World Imagery 用于目视对照自强大道、教五转盘、珞珈广场的林带和开敞地。影像未打包。
+  https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9
+- 武汉大学新闻网《多措并举 确保暑假期间校园安全稳定》中的校园道路照片用于观察沥青、标线、分隔绿篱和树干涂白。
+  https://news.whu.edu.cn/info/1481/455897.htm
+- Wikimedia Commons《樱花大道 20240321》用于观察樱花树分枝、花色和老斋舍前的绿篱。
+  https://commons.wikimedia.org/wiki/File:樱花大道_20240321.jpg
+- 武汉大学综合事务服务中心《2023年樱花开放期间校园交通管理的通知》提到教五转盘等路口，校方另有道路施工公告。不同年份的路况会有差异。
+  https://service.whu.edu.cn/info/1009/3394.htm
+  https://www.whu.edu.cn/info/5231/256514.htm
+- 参考 SpatiaOS / Wudaokou 的道路横断面与连续视角检查方法。这里的 Three.js 道路、树木与建筑实现由本项目编写。
+  https://github.com/SpatiaOS/Wudaokou/blob/main/MAKING_OF.md
+
+车道与步道的走向使用原始折线。路宽大多根据道路类型和分幅估算。过街点采用地图节点，条纹、车道线、箭头、树池、灯杆、路牌、绿篱和路缘的形状与尺寸由程序推定。树列沿已标绘的行道树线插值，其他植被仍含模拟种植。模型未逐栋复测，普通楼栋优先使用已标注的入口、层数和颜色。台阶和桥梁仍有简化。
+
 ## 影像与建筑参考
 
 - Esri World Imagery，目视核对校园分布、山林和湖岸。网页未使用卫星图贴图。

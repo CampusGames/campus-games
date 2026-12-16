@@ -1,4 +1,5 @@
-import { categories, reviewKey, exportReview, importReview } from '../core/review.js'
+import { reviewKey, exportReview, importReview } from '../core/review.js'
+import { materials } from './materials.js'
 import { eye } from '../core/camera.js'
 import { $, icon, esc } from './icons.js'
 
@@ -21,10 +22,7 @@ export function review(app) {
   } catch {
     app.toast('无法读取本地标注，可以从 JSON 导入')
   }
-  const count = $('#notes b')
   function refresh() {
-    count.hidden = !notes.length
-    count.textContent = notes.length
     app.buildLabels()
     app.invalidate()
   }
@@ -49,69 +47,39 @@ export function review(app) {
   }
   function edit(point, item) {
     const { pose } = control
-    app.dialog(
-      item ? '编辑标注' : '添加标注',
-      '<p>目标坐标　' +
-        point.map((v) => v.toFixed(2)).join('，') +
-        ' 米</p>' +
-        '<select aria-label="问题类型" id="category">' +
-        categories
-          .map(
-            (type) =>
-              '<option ' + (type === item?.category ? 'selected' : '') + '>' + type + '</option>',
-          )
-          .join('') +
-        '</select>' +
-        '<textarea id="comment" maxlength="800" placeholder="描述此处的偏差、参考依据或建议改法…" aria-label="标注内容">' +
-        esc(item?.text || '') +
-        '</textarea>' +
-        '<label class="line">已修正<input id="done" type="checkbox" ' +
-        (item?.done ? 'checked' : '') +
-        '></label>' +
-        '<div class="actions"><button class="blue" id="save">' +
-        icon('save') +
-        '保存标注</button></div>',
-    )
-    $('#comment').focus()
-    $('#save').onclick = () => {
-      const text = $('#comment').value.trim()
-      if (!text) {
-        $('#comment').focus()
-        return
-      }
-      const note = {
+    const note = {
+      ...item,
+      point,
+      pose: item?.pose || { ...pose, y: pose.mode === 'walk' ? control.floor + eye : pose.y },
+      fov: item?.fov || camera.fov,
+    }
+    materials(app, note, download, (fields) => {
+      const saved = {
+        ...fields,
         id: item?.id || crypto.randomUUID?.() || 'note-' + Date.now(),
-        pose: item?.pose || { ...pose, y: pose.mode === 'walk' ? control.floor + eye : pose.y },
-        point,
-        category: $('#category').value,
-        text,
-        done: $('#done').checked,
-        fov: item?.fov || camera.fov,
       }
-      save(item ? notes.map((n) => (n === item ? note : n)) : [...notes, note])
+      save(item?.id ? notes.map((n) => (n === item ? saved : n)) : [...notes, saved])
       $('#dialog').close()
       show()
-    }
+    })
   }
   function show() {
     const panel = app.panel(
       'notes',
-      '标注记录',
-      '<p>' +
-        esc(map.name) +
-        ' · ' +
-        notes.length +
-        ' 条，保存在本机浏览器</p><div class="actions"><button id="import">' +
-        icon('upload') +
-        '导入</button><button id="export" ' +
-        (!notes.length ? 'disabled' : '') +
-        '>' +
-        icon('download') +
-        '导出 JSON</button><input type="file" id="file" accept=".json" hidden></div><div class="scroll" id="records"></div>',
+      '本机工具',
+      `<button id="editor" class="line">${icon('settings')}地图微调${icon('right')}</button>
+      <hr><strong>标注记录 · ${notes.length}</strong>
+      <p>${esc(map.name)} · 仅保存在本机浏览器</p>
+      <div class="actions">
+        <button id="import">${icon('upload')}导入标注</button>
+        <button id="export" ${!notes.length ? 'disabled' : ''}>${icon('download')}导出 JSON</button>
+        <input type="file" id="file" accept=".json" hidden>
+      </div><div class="scroll" id="records"></div>`,
     )
+    $('#editor').onclick = app.openEditor
     const records = panel.querySelector('#records')
     if (!notes.length)
-      records.innerHTML = '<p class="empty">还没有标注<br>选择「添加标注」后点击模型</p>'
+      records.innerHTML = '<p class="empty">还没有标注<br>点击「修改」选点后可仅保存标注</p>'
     notes.forEach((item, i) => {
       const el = document.createElement('div')
       el.className = 'record'
@@ -122,6 +90,7 @@ export function review(app) {
         '</small><button data-go>' +
         icon('locate') +
         '回到视点</button></div><p>' +
+        (item.area ? '<b>' + esc(item.area) + '</b><br>' : '') +
         esc(item.text) +
         '</p>' +
         '<div class="line"><span>#' +

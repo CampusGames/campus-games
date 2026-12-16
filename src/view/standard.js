@@ -133,7 +133,8 @@ export function standardize(terrain) {
   terrain.update = (time, camera) => {
     update?.(time, camera)
     scene.fog.color.set(daylight.mist)
-    scene.fog.density = 0.00325 / (1 + Math.max(0, camera.position.y - 38) * 0.006)
+    scene.fog.density =
+      ((terrain.fogScale ?? 1) * 0.00325) / (1 + Math.max(0, camera.position.y - 38) * 0.006)
   }
   terrain.layers = layers
   return terrain

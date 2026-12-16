@@ -24,6 +24,7 @@ jobs:
       - run: npm run create:map -- "$PLAYTEST_CAMPUS"
       - run: npm run build
       - run: npx playwright install --with-deps --only-shell chromium
+      - run: npm run test:workshop
       - run: npm run playtest
       - run: npm run offline
       - run: npm run playtest -- --offline

@@ -17,36 +17,40 @@
   </head>
   <body>
     <section id="lobby" hidden aria-label="游戏大厅"></section>
-    <header>
+    <header hidden>
       <button id="brand" title="返回首页" aria-label="校园游戏首页">
         <img src="./src/assets/campus-games.svg" alt="" />校园游戏
       </button>
-      <div class="divider"></div>
-      <button id="school" title="切换校园" aria-haspopup="dialog">
-        <span></span><i data-icon="down"></i>
-      </button>
-      <div class="right">
-        <button id="layers" aria-label="图层"><i data-icon="layers"></i><span>图层</span></button>
-        <button id="editor" aria-label="地图微调" title="地图微调">
-          <i data-icon="settings"></i><span>地图微调</span>
-        </button>
-        <button id="notes" aria-label="标注记录">
-          <i data-icon="notes"></i><span>标注记录</span><b hidden></b>
-        </button>
-        <button aria-label="添加标注" id="add" class="blue">
-          <i data-icon="add"></i><span>添加标注</span>
-        </button>
+      <div class="campus-heading">
+        <span class="explore-mode"><i data-icon="compass"></i>校园漫游</span>
         <div class="divider"></div>
-        <button id="photo" title="保存当前画面" aria-label="保存当前画面">
-          <i data-icon="camera"></i>
+        <button id="school" title="切换校园" aria-haspopup="dialog">
+          <span></span><i data-icon="down"></i>
         </button>
+      </div>
+      <div class="right" role="group" aria-label="地图工具">
+        <button id="layers" aria-expanded="false" aria-controls="popup" title="查看地图与图层 (L)">
+          <i data-icon="eye"></i>查看<i data-icon="down"></i>
+        </button>
+        <button
+          id="contribute"
+          class="blue"
+          aria-expanded="false"
+          aria-controls="placement popup"
+          title="选点提出修改建议 (N)"
+        >
+          <i data-icon="add"></i>修改
+        </button>
+      </div>
+      <div class="quick-actions" role="group" aria-label="快捷操作">
+        <button id="photo" title="截图" aria-label="截图"><i data-icon="camera"></i></button>
         <button id="full" title="全屏" aria-label="全屏"><i data-icon="full"></i></button>
-        <button id="help" title="操作指南与地图来源" aria-label="操作指南与地图来源">
+        <button id="help" title="操作指南与地图来源" aria-label="操作指南" aria-haspopup="dialog">
           <i data-icon="help"></i>
         </button>
       </div>
     </header>
-    <main id="viewport" aria-label="三维校园场景">
+    <main id="viewport" hidden aria-label="三维校园场景">
       <div id="canvas"></div>
       <div id="labels"></div>
       <aside id="landmarks" class="panel">
@@ -64,7 +68,17 @@
       <section id="popup" class="panel" hidden></section>
       <button id="door" hidden></button>
       <div id="message" hidden role="status"></div>
-      <div id="placement" hidden><i data-icon="pin"></i>点击场景选择标注位置<button>取消</button></div>
+      <div id="placement" class="panel" hidden>
+        <i data-icon="pin"></i>
+        <div role="status">
+          <strong>点选要修改的位置</strong>
+          <p>点击场景或小地图，再添加实景资料</p>
+        </div>
+        <button id="local-tools" aria-controls="popup">本机工具</button>
+        <button id="cancel-placement" aria-label="取消选点" title="取消选点 (Esc)">
+          <i data-icon="close"></i>
+        </button>
+      </div>
       <div id="rail">
         <button id="north" class="panel" title="恢复正北" aria-label="恢复正北">
           <svg viewBox="0 0 40 44">
@@ -136,12 +150,16 @@
       <div id="form"></div>
     </dialog>
     <script>
+      // Paint the lobby backdrop while modules load, except on direct campus links.
+      document.getElementById('lobby').hidden = Boolean(location.hash)
       // Still offer a recovery path if the entry module or one of its imports never runs.
       window.campusGamesBootTimeout = setTimeout(() => {
+        document.getElementById('lobby').hidden = true
+        document.getElementById('viewport').hidden = false
         const box = document.querySelector('#loading-box')
         box.querySelector('span').hidden = true
-        box.querySelector('h2').textContent = '未能启动地图查看器'
-        box.querySelector('p').textContent = '请用新版 Chrome 或 Safari 打开，并确认浏览器支持 WebGL 2。'
+        box.querySelector('h2').textContent = '未能启动校园游戏'
+        box.querySelector('p').textContent = '请检查页面资源是否加载完整，然后重新加载。'
         const retry = document.createElement('button')
         retry.textContent = '重新加载'
         retry.onclick = () => location.reload()

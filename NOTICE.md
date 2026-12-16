@@ -5,5 +5,6 @@
 - 武汉大学沿用用户提供的 WHU 初版及其[资料与许可](src/maps/whu/SOURCES.md)。© OpenStreetMap contributors，派生数据库保留 [ODbL 1.0](https://www.openstreetmap.org/copyright)。地图包中包含原始派生数据 `campus.json`，UI 和单文件版也提供下载。高程数据沿用 Mapzen、USGS、NOAA 的来源说明。
 - [Three.js](public/licenses/Three.txt) 用于渲染，[Lucide](public/licenses/Lucide.txt) 提供图标。[Barlow Condensed](public/licenses/Barlow-OFL.txt) 黑斜体拉丁子集来自本机 ZGCA2，原字体来自 [Google Fonts](https://github.com/google/fonts/tree/main/ofl/barlowcondensed)。
 - 本项目不代表任何高校。公开发布前，维护者应复核使用的各校模型、标志与数据许可，保证保留署名。
+- [client-zip](public/licenses/ClientZip.txt) 用于生成地图资料包。投稿仅供维护者参考改图，项目的 MIT 许可不涵盖投稿原件。
 
 首页的背景插画 `src/assets/dusk.webp` 由 ImageGen 生成，场景为虚构校园。选图卡片中的图片来自相应三维模型。

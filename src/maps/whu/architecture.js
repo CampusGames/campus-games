@@ -4,6 +4,7 @@ import { administration, science } from './heritage.js'
 import { finish } from './materials.js'
 import { entrance, cornice, brackets, mullions } from './details.js'
 import { faculties, faculty } from './faculties.js'
+import { streetLights } from './streets.js'
 import { districtBuilding } from './district.js'
 const stone = '#e6d9c1',
   shadow = '#bcae96',
@@ -660,5 +661,6 @@ export function architecture(scene, data, ground) {
   branchLibraries()
   grounds()
   others()
+  streetLights(b, data, ground)
   b.flush()
 }

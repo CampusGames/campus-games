@@ -43,9 +43,16 @@ export function bindInput(app) {
   }
   canvas.onpointerup = (e) => {
     pointers.delete(e.pointerId)
-    if (hit && app.placing && app.ready) {
+    if (hit && app.ready) {
       const rect = canvas.getBoundingClientRect()
-      app.pick((e.clientX - rect.left) / rect.width, (e.clientY - rect.top) / rect.height)
+      const x = (e.clientX - rect.left) / rect.width,
+        y = (e.clientY - rect.top) / rect.height
+      if (app.placing) app.pick(x, y)
+      else if (
+        e.button === 0 &&
+        app.view.terrain.interact?.(app.view.control.pose, app.view.camera, x, y)
+      )
+        app.invalidate()
     }
     hit = null
   }

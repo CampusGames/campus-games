@@ -1,0 +1,40 @@
+name: Publish work
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Require a pinned platform
+        env:
+          REF: ${{ vars.CAMPUS_GAMES_REF }}
+        run: '[[ "$REF" =~ ^[a-fA-F0-9]{40}$ ]]'
+      - uses: actions/checkout@v7
+        with:
+          repository: CampusGames/campus-games
+          ref: ${{ vars.CAMPUS_GAMES_REF }}
+          path: engine
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: npm ci --prefix engine
+      - run: npm test
+      - run: npm run build
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist-content
+  publish:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment: github-pages
+    steps:
+      - uses: actions/deploy-pages@v5

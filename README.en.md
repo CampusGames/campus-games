@@ -1,6 +1,6 @@
 # <img src="src/assets/campus-games.svg" width="40" align="middle" alt="" /> Campus Games
 
-[**Play online**](https://campusgames.github.io/campus-games/) · [简体中文](README.md) · [Map format](docs/maps.md) · [Contributing](CONTRIBUTING.md) · [Credits and licenses](NOTICE.md)
+[**Play online**](https://campusgames.github.io/campus-games/) · [简体中文](README.md) · [Map format](docs/maps.md) · [Independent maps and modes (中文)](docs/creators.md) · [Contributing](CONTRIBUTING.md) · [Credits and licenses](NOTICE.md)
 
 Explore a 3D campus in your browser, mark a building that needs a correction, or play a solo match against 11 AI opponents on the same map. The game runs locally without an account. The interface is in Chinese. The 3D view requires WebGL 2.
 
@@ -19,15 +19,21 @@ npm start
 
 Keep the terminal open. Visit the [lobby](http://127.0.0.1:4188/), [explore Wuhan University](http://127.0.0.1:4188/#whu), or [start a match](http://127.0.0.1:4188/#royale/whu). These links point to your local server.
 
-Both campuses are built in. Explore [Wuhan University](https://campusgames.github.io/campus-games/#whu) with 30 landmarks or [Beijing Zhongguancun Academy](https://campusgames.github.io/campus-games/#zgca) with 12. The academy model and images are included with permission from the original author. See the [map credits](src/maps/zgca/CREDITS.md) for attribution and licensing details.
+Both campuses are built in. Explore [Wuhan University](https://campusgames.github.io/campus-games/#whu) with 34 landmarks or [Beijing Zhongguancun Academy](https://campusgames.github.io/campus-games/#zgca) with 12. The academy model and images are included with permission from the original author. See the [map credits](src/maps/zgca/CREDITS.md) for attribution and licensing details.
 
 ## Play
 
 | Mode | Controls |
 | --- | --- |
 | Campus Explorer · 校园漫游 | Press 1 to orbit, 2 to walk or 3 to fly. Use WASD to move, Shift to speed up and Space to jump. Use Q and E to descend and ascend in flight. |
-| Survey a map | Press / to search, M for the map, L for layers or N to place a note. Export notes and map edits as JSON before clearing browser storage. |
+| Survey a map | Click a landmark name in the scene or the list to jump there. Press / to search, M for the map, L for view settings (查看) or N to suggest a change (修改). Export notes and map edits as JSON before clearing browser storage. |
 | Battle Royale · 光圈对决 | Stay inside the shrinking circle. Move with WASD, look with the mouse, fire with left click or J, and recharge with R. Press Esc or P to pause. |
+
+## Contribute map references
+
+In Campus Explorer, choose **修改**, pick a point on the model or minimap, and specify the building, floor and correction. Attach up to 10 photos, videos or PDF plans (100 MB total). Only share material you have permission to provide. Remove sensitive details and location metadata first.
+
+`npm start` includes a [local inbox](http://127.0.0.1:4188/admin/) with a temporary admin key printed in the terminal. Public sites can connect a separate private upload service. Offline and unconfigured builds export a ZIP for private handoff. Maintainers can use **修改 → 本机工具 → 导入标注** to import its `review.json` and revisit the spot. See the [deployment guide in Chinese](docs/submissions.md).
 
 ## Make a campus
 

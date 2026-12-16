@@ -73,7 +73,7 @@ function movePanel(panel, invalidate) {
   )
 }
 
-export function minimap(view, go, invalidate) {
+export function minimap(view, go, invalidate, pick) {
   const { map, terrain, control } = view
   const { size, x, z } = map.bounds
   const west = x - size / 2,
@@ -190,6 +190,7 @@ export function minimap(view, go, invalidate) {
   }
   function locate(e) {
     const { x: u, z: v } = world(e, canvas.getBoundingClientRect())
+    if (pick?.(u, v)) return
     let best,
       radius = e.pointerType === 'touch' ? 12 : 8
     for (const item of map.places) {
