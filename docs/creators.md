@@ -4,7 +4,7 @@
 
 | 目标 | 维护位置 | 合并后发生什么 |
 | --- | --- | --- |
-| 修复武汉大学、北京中关村学院或光圈对决 | 对 [map-whu](https://github.com/CampusGames/map-whu)、[map-zgca](https://github.com/CampusGames/map-zgca) 或 [mode-royale](https://github.com/CampusGames/mode-royale) 发 PR | 对应作品可以独立发布新版。官方游戏仍使用已选版本 |
+| 修复武汉大学、北京中关村学院、光圈对决或卡丁竞速 | 对 [map-whu](https://github.com/CampusGames/map-whu)、[map-zgca](https://github.com/CampusGames/map-zgca)、[mode-royale](https://github.com/CampusGames/mode-royale) 或 [mode-kart](https://github.com/CampusGames/mode-kart) 发 PR | 对应作品可以独立发布新版。官方游戏仍使用已选版本 |
 | 新作品或独立改编版 | 作者自己的仓库 | 自行发布试玩页，可向 [community](https://github.com/CampusGames/community) 申请收录链接 |
 | 通用地图接口、渲染器、校园漫游、大厅和构建工具 | [campus-games](https://github.com/CampusGames/campus-games) | 通过平台测试后随平台版本发布 |
 
@@ -22,7 +22,7 @@ npm run content:export -- mode template ../mode-hunt
 (cd ../mode-hunt && npm run rename:work -- hunt)
 ```
 
-也可以在 [map-template](https://github.com/CampusGames/map-template) 或 [mode-template](https://github.com/CampusGames/mode-template) 选择 **Use this template** 创建自己的仓库。进入新仓库执行一次 `npm run rename:work -- 自己的短标识`。使用小写字母开头，后面可用小写字母、数字和连字符，最多 48 个字符。避开 `explore`、`lobby`、`play` 和 `royale`。修复原作时保留原 ID。
+也可以在 [map-template](https://github.com/CampusGames/map-template) 或 [mode-template](https://github.com/CampusGames/mode-template) 选择 **Use this template** 创建自己的仓库。进入新仓库执行一次 `npm run rename:work -- 自己的短标识`。使用小写字母开头，后面可用小写字母、数字和连字符，最多 48 个字符。避开 `explore`、`lobby`、`play`、`royale` 和 `kart`。修复原作时保留原 ID。
 
 在作品目录运行 `npm start`。默认从 `engine/`、`../campus-games/` 或 `../../campus-games/` 找平台，也可以设置 `CAMPUS_GAMES_ROOT` 指向平台的绝对路径。预览使用启动时的快照，改完源文件请重启。只有玩法时自动配上「银杏书院」，只有地图时自动提供「校园漫游」。
 
@@ -63,7 +63,7 @@ npm run preview:content
 2. 浏览器测试逐一尝试满足条件的组合，并核对不满足条件时是否禁用入口、原因是否正确。大厅保留当前选中的校园。浏览器测试通过仅表示能启动或按预期禁用。
 3. 打开 [4190 预览](http://127.0.0.1:4190/#play/hunt/ginkgo) 实测出发点、地图边缘、完成一局、重开和退出。记录地图版本、玩法版本、平台提交号和结果。地图有更新时优先回测受影响的玩法，玩法有更新时优先回测声明支持的地图。
 
-要试正式作品，用 `../campus-games-content/map-whu`、`../campus-games-content/map-zgca` 和 `../campus-games-content/mode-royale` 等实际路径替换参数。只组合已审查的本地源码，地图和玩法可以包含 JavaScript，构建目录不提供代码隔离。
+要试正式作品，用 `../campus-games-content/map-whu`、`../campus-games-content/map-zgca`、`../campus-games-content/mode-royale` 和 `../campus-games-content/mode-kart` 等实际路径替换参数。只组合已审查的本地源码，地图和玩法可以包含 JavaScript，构建目录不提供代码隔离。
 
 ## 玩法接口 v1
 
@@ -71,7 +71,7 @@ npm run preview:content
 - [mode.json 示例](../templates/mode/mode.json)包含名称、排序、图标、操作提示、加载提示和可选配置。完整校验见 [games.js](../src/core/games.js)。
 - `index.js` 导出 `start({ view, home, restart, settings })`，可异步初始化。通过 `view.map.places` 访问地标，`view.control` 操作相机。`home()` 返回大厅，`restart()` 重新开始。`settings` 来自该玩法自己的清单。
 - 返回包含 `frame(elapsed, now)` 和 `dispose()` 的对象。帧时间单位为秒，按需调用 `view.draw(now)`。退出时清理自己创建的 DOM、事件、计时器和音频，平台负责释放共享场景。
-- 漫游直达链接为 `#whu` 或 `#whu/poi-1`，光圈对决保留 `#royale/whu`，其他玩法用 `#play/<玩法ID>/<地图ID>`。
+- 漫游直达链接为 `#whu` 或 `#whu/poi-1`，光圈对决保留 `#royale/whu`，其他玩法用 `#play/<玩法ID>/<地图ID>`，如卡丁竞速的 `#play/kart/whu`。
 
 ## 申请收录与上线
 

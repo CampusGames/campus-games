@@ -10,7 +10,7 @@
 
 ## 本地复核
 
-把 `community`、`map-whu`、`map-zgca` 和 `mode-royale` 放在同一个父目录中。以下命令假定它们放在与平台同级的 `campus-games-content/` 下。从平台根目录运行。
+把 `community`、`map-whu`、`map-zgca`、`mode-royale` 和 `mode-kart` 放在同一个父目录中。以下命令假定它们放在与平台同级的 `campus-games-content/` 下。从平台根目录运行。
 
 ```sh
 npm ci
@@ -22,7 +22,7 @@ npm run test:combinations
 npm run preview:content
 ```
 
-- `npm run build` 自动获取锁定版本并输出 `dist/`。主仓不保存官方地图与对决源码。
+- `npm run build` 自动获取锁定版本并输出 `dist/`。主仓不保存官方地图与独立玩法源码。
 - `npm run content:build` 使用指定的独立作品，输出 `dist-content/`。不会修改任何作品仓库。校园漫游始终由平台提供。双击输出中的 `campus-games.html` 可断网试玩。
 - `npm run test:combinations` 读取上次组合构建生成的 `compatibility.json`，逐项检查大厅、禁用原因、加载和首帧。实际游玩再检查碰撞、出生点、重开和退出。详见[责任分工](creators.md#谁负责地图与玩法的兼容性)。
 - 导出工具读取当前工作区。`npm run content:export -- map whu ../new-copy` 只写入新目录，忽略本机覆盖包。首次发布前请核对当前未提交的改动、许可证、作者署名和新仓库历史起点。导出不会带走平台的 Git 历史。
@@ -46,7 +46,7 @@ npm run preview:content
 
 ```sh
 works=../campus-games-content
-npm run content:lock -- "$works/community/next.lock.json" "$works/map-whu" "$works/map-zgca" "$works/mode-royale"
+npm run content:lock -- "$works/community/next.lock.json" "$works/map-whu" "$works/map-zgca" "$works/mode-royale" "$works/mode-kart"
 npm run content:build -- "$works/community/next.lock.json"
 npm run test:combinations
 npm run preview:content

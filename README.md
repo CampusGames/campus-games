@@ -2,18 +2,18 @@
 
 [**在线试玩**](https://campusgames.github.io/campus-games/) · [English](README.en.md) · [制作地图](docs/maps.md) · [独立发布地图与玩法](docs/creators.md) · [贡献指南](CONTRIBUTING.md) · [来源与许可](NOTICE.md)
 
-Campus Games 是一个可以自己添加地图的 3D 校园游戏平台。在浏览器里漫游武汉大学和北京中关村学院、标注建筑细节，或在同一张地图上和 11 名 AI 对手玩一局光圈对决。无需注册，三维场景需要 WebGL 2。
+Campus Games 是一个可以自己添加地图的 3D 校园游戏平台。在浏览器里漫游武汉大学和北京中关村学院、标注建筑细节，在光圈对决中挑战 11 名 AI 对手，或驾驶卡丁车与 5 名对手竞速三圈。无需注册，三维场景需要 WebGL 2。
 
 | 校园 | 范围 | 地标 | 在线体验 |
 | --- | --- | --- | --- |
-| 武汉大学 | 珞珈山校区，含三个学部 | 34 | [校园漫游](https://campusgames.github.io/campus-games/#whu) · [光圈对决](https://campusgames.github.io/campus-games/#royale/whu) |
-| 北京中关村学院 | 大牛房校区 C 区、D 区及周边，含 C2 学生公寓 | 17 | [校园漫游](https://campusgames.github.io/campus-games/#zgca) · [光圈对决](https://campusgames.github.io/campus-games/#royale/zgca) · [C2 正门](https://campusgames.github.io/campus-games/#zgca/c2) |
+| 武汉大学 | 珞珈山校区，含三个学部 | 34 | [校园漫游](https://campusgames.github.io/campus-games/#whu) · [光圈对决](https://campusgames.github.io/campus-games/#royale/whu) · [卡丁竞速](https://campusgames.github.io/campus-games/#play/kart/whu) |
+| 北京中关村学院 | 大牛房校区 C 区、D 区及周边，含 C2 学生公寓 | 17 | [校园漫游](https://campusgames.github.io/campus-games/#zgca) · [光圈对决](https://campusgames.github.io/campus-games/#royale/zgca) · [卡丁竞速](https://campusgames.github.io/campus-games/#play/kart/zgca) · [C2 正门](https://campusgames.github.io/campus-games/#zgca/c2) |
 
 ![武汉大学樱顶，三维场景渲染](https://raw.githubusercontent.com/CampusGames/map-whu/v1.0.0/src/maps/whu/preview.webp)
 
 ## 开始使用
 
-从源码启动需要 Git 和 Node.js 22.13 或更高版本。首次运行 `npm start` 需要联网。平台按 [official.ref](official.ref) 指定的社区清单获取[武汉大学](https://github.com/CampusGames/map-whu)、[北京中关村学院](https://github.com/CampusGames/map-zgca)和[光圈对决](https://github.com/CampusGames/mode-royale)。校验通过后缓存在 `.local/official/`，之后可断网启动。校园漫游由平台提供。
+从源码启动需要 Git 和 Node.js 22.13 或更高版本。首次运行 `npm start` 需要联网。平台按 [official.ref](official.ref) 指定的社区清单获取[武汉大学](https://github.com/CampusGames/map-whu)、[北京中关村学院](https://github.com/CampusGames/map-zgca)、[光圈对决](https://github.com/CampusGames/mode-royale)和[卡丁竞速](https://github.com/CampusGames/mode-kart)。校验通过后缓存在 `.local/official/`，之后可断网启动。校园漫游由平台提供。
 
 ```sh
 git clone https://github.com/CampusGames/campus-games.git
@@ -61,6 +61,12 @@ npm run offline
 ```
 
 `npm run offline` 会生成 `campus-games.html`，内含本机可用的地图、贴图和程序。公开版保留获授权的实时模型与场景配图，不含上游光追全景、原站界面和自动导览。公开构建会跳过 `local/` 中的覆盖包。详见[来源说明](NOTICE.md)。
+
+## 卡丁竞速
+
+在首页选择「卡丁竞速」和校园，进入赛道选好车色后开始比赛。[武汉大学的樱花环线](https://campusgames.github.io/campus-games/#play/kart/whu)和[北京中关村学院的学园疾风](https://campusgames.github.io/campus-games/#play/kart/zgca)各跑三圈，浏览器按校园保存最佳成绩。
+
+W 加速，S 刹车，A / D 控制走线。转弯时按住 Shift 漂移，出现火花后松开小喷。青色箭头能加速并补充能量，氮气满后按空格喷射。R 回正，Esc 或 P 暂停。触屏默认自动加速。更多操作见[玩法仓库](https://github.com/CampusGames/mode-kart)。
 
 ## 光圈对决
 

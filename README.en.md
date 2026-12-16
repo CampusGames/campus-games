@@ -2,7 +2,7 @@
 
 [**Play online**](https://campusgames.github.io/campus-games/) · [简体中文](README.md) · [Map format](docs/maps.md) · [Independent maps and modes (中文)](docs/creators.md) · [Contributing](CONTRIBUTING.md) · [Credits and licenses](NOTICE.md)
 
-Explore a 3D campus in your browser, mark a building that needs a correction, or play a solo match against 11 AI opponents on the same map. The game runs locally without an account. The interface is in Chinese. The 3D view requires WebGL 2.
+Explore a 3D campus in your browser, mark a building that needs a correction, play a solo match against 11 AI opponents, or race five drivers over three laps in Campus Kart. The game runs locally without an account. The interface is in Chinese. The 3D view requires WebGL 2.
 
 ![A view of the historic campus at Wuhan University](https://raw.githubusercontent.com/CampusGames/map-whu/v1.0.0/src/maps/whu/preview.webp)
 
@@ -19,7 +19,7 @@ npm start
 
 Keep the terminal open. Visit the [lobby](http://127.0.0.1:4188/), [explore Wuhan University](http://127.0.0.1:4188/#whu), or [start a match](http://127.0.0.1:4188/#royale/whu). These links point to your local server.
 
-The first start downloads and verifies the maps and [Battle Royale](https://github.com/CampusGames/mode-royale) selected by [official.ref](official.ref). Later runs can reuse the cache in `.local/official/` offline. Send fixes to [map-whu](https://github.com/CampusGames/map-whu), [map-zgca](https://github.com/CampusGames/map-zgca) or the mode repository. Explore [Wuhan University](https://campusgames.github.io/campus-games/#whu) with 34 landmarks or [Beijing Zhongguancun Academy](https://campusgames.github.io/campus-games/#zgca) with 17, including the [C2 student apartments](https://campusgames.github.io/campus-games/#zgca/c2). The academy model and images are included with permission from the original author. See the [map credits](https://github.com/CampusGames/map-zgca/blob/v1.1.0/src/maps/zgca/CREDITS.md) for attribution and licensing details.
+The first start downloads and verifies the maps, [Battle Royale](https://github.com/CampusGames/mode-royale) and [Campus Kart](https://github.com/CampusGames/mode-kart) selected by [official.ref](official.ref). Later runs can reuse the cache in `.local/official/` offline. Send fixes to [map-whu](https://github.com/CampusGames/map-whu), [map-zgca](https://github.com/CampusGames/map-zgca) or the mode repository. Explore [Wuhan University](https://campusgames.github.io/campus-games/#whu) with 34 landmarks or [Beijing Zhongguancun Academy](https://campusgames.github.io/campus-games/#zgca) with 17, including the [C2 student apartments](https://campusgames.github.io/campus-games/#zgca/c2). The academy model and images are included with permission from the original author. See the [map credits](https://github.com/CampusGames/map-zgca/blob/v1.1.0/src/maps/zgca/CREDITS.md) for attribution and licensing details.
 
 ## Play
 
@@ -27,6 +27,7 @@ The first start downloads and verifies the maps and [Battle Royale](https://gith
 | --- | --- |
 | Campus Explorer · 校园漫游 | Press 1 to orbit, 2 to walk or 3 to fly. Use WASD to move, Shift to speed up and Space to jump. Use Q and E to descend and ascend in flight. |
 | Survey a map | Click a landmark name in the scene or the list to jump there. Press / to search, M for the map, L for view settings (查看) or N to suggest a change (修改). Export notes and map edits as JSON before clearing browser storage. |
+| Campus Kart · 卡丁竞速 | Choose [Wuhan University](https://campusgames.github.io/campus-games/#play/kart/whu) or [Beijing Zhongguancun Academy](https://campusgames.github.io/campus-games/#play/kart/zgca). Drive with WASD. Hold Shift while steering, then release when sparks appear. Press Space for nitro. Touch controls accelerate automatically. |
 | Battle Royale · 光圈对决 | Stay inside the shrinking circle. Move with WASD, look with the mouse, fire with left click or J, and recharge with R. Press Esc or P to pause. |
 
 ## Contribute map references
@@ -44,7 +45,7 @@ npm run create:map -- my-campus
 npm run dev
 ```
 
-Append `#my-campus` to the development URL to explore the fictional example campus. Try `#royale/my-campus` to test the other mode. The generator preserves existing directories.
+Append `#my-campus` to the development URL to explore the fictional example campus. Try `#royale/my-campus` to test Battle Royale. The generator preserves existing directories.
 
 1. Edit the name, bounds, camera and landmarks in `src/maps/my-campus/map.json`. Keep the ID equal to the directory name. The [schema](docs/map.schema.json) defines the fields. Coordinates use metres with east along +X, up along +Y and south along +Z.
 2. Edit `scene.js` to move the buildings, or remove it and add a self-contained `model.glb` for a flat campus. If both exist, the game loads `scene.js`.
