@@ -7,7 +7,9 @@ Campus Games 是一个可以自己添加地图的 3D 校园游戏平台。在浏
 | 校园 | 范围 | 地标 | 在线体验 |
 | --- | --- | --- | --- |
 | 武汉大学 | 珞珈山校区，含三个学部 | 34 | [校园漫游](https://campusgames.github.io/campus-games/#whu) · [光圈对决](https://campusgames.github.io/campus-games/#royale/whu) · [脉冲枪战](https://campusgames.github.io/campus-games/#play/pulse/whu) · [卡丁竞速](https://campusgames.github.io/campus-games/#play/kart/whu) |
-| 北京中关村学院 | 大牛房校区 C 区、D 区及周边，含 C2 学生公寓 | 17 | [校园漫游](https://campusgames.github.io/campus-games/#zgca) · [光圈对决](https://campusgames.github.io/campus-games/#royale/zgca) · [脉冲枪战](https://campusgames.github.io/campus-games/#play/pulse/zgca) · [卡丁竞速](https://campusgames.github.io/campus-games/#play/kart/zgca) · [C2 正门](https://campusgames.github.io/campus-games/#zgca/c2) |
+| 北京中关村学院 | 大牛房校区 C 区、D 区及周边，含 C2 学生公寓 | 32 | [校园漫游](https://campusgames.github.io/campus-games/#zgca) · [光圈对决](https://campusgames.github.io/campus-games/#royale/zgca) · [脉冲枪战](https://campusgames.github.io/campus-games/#play/pulse/zgca) · [卡丁竞速](https://campusgames.github.io/campus-games/#play/kart/zgca) · [C2 正门](https://campusgames.github.io/campus-games/#zgca/c2) |
+
+中关村学院已更新晴日光照和玻璃反射。直接走进[学院入口](https://campusgames.github.io/campus-games/#zgca/gate)、[D5 中庭跨桥](https://campusgames.github.io/campus-games/#zgca/d5hall)、[D3 千人报告厅](https://campusgames.github.io/campus-games/#zgca/d3hall)或[桥下茶舍](https://campusgames.github.io/campus-games/#zgca/tea)。
 
 ![武汉大学樱顶，三维场景渲染](https://raw.githubusercontent.com/CampusGames/map-whu/v1.0.0/src/maps/whu/preview.webp)
 

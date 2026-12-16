@@ -1,7 +1,7 @@
 # 来源与许可边界
 
 - Campus Games 新增的程序代码使用 [MIT](LICENSE)。此许可不替代第三方数据、场景、美术、校名和标识各自的权利说明。
-- 北京中关村学院的实时模型及配图经原作者 liwenyu2002 授权随本项目公开发布。原作者、上游版本、改动范围和第三方许可见[地图来源](https://github.com/CampusGames/map-zgca/blob/v1.1.0/src/maps/zgca/CREDITS.md)。再次使用时请核对相应素材的权限。
+- 北京中关村学院的实时模型及配图经原作者 liwenyu2002 授权随本项目公开发布。原作者、上游版本、改动范围和第三方许可见[地图来源](https://github.com/CampusGames/map-zgca/blob/v1.2.1/src/maps/zgca/CREDITS.md)。再次使用时请核对相应素材的权限。
 - 武汉大学沿用用户提供的 WHU 初版及其[资料与许可](https://github.com/CampusGames/map-whu/blob/v1.0.0/src/maps/whu/SOURCES.md)。© OpenStreetMap contributors，派生数据库保留 [ODbL 1.0](https://www.openstreetmap.org/copyright)。地图包中包含原始派生数据 `campus.json`，UI 和单文件版也提供下载。高程数据沿用 Mapzen、USGS、NOAA 的来源说明。
 - 卡丁竞速的赛车、头盔、赛道装饰和音效由玩法代码生成。武汉大学路线坐标沿用 ODbL 1.0，详见[赛道数据及署名](https://github.com/CampusGames/mode-kart/blob/v1.0.0/src/modes/kart/CREDITS.md)。
 - 脉冲枪战使用代码生成的虚拟角色、装备、场地和声音。校园底图沿用上述地图许可，详见[玩法署名](https://github.com/CampusGames/mode-pulse/blob/v1.1.0/src/modes/pulse/CREDITS.md)。
